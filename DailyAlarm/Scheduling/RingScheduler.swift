@@ -60,14 +60,13 @@ final class RingScheduler {
             for existing in try manager.alarms where existing.state == .scheduled {
                 try manager.cancel(id: existing.id)
             }
-            let ringing = plan.filter(\.decision.rings)
-            for ring in ringing {
-                var title = labels[ring.alarmID].flatMap { $0 } ?? String(localized: "Alarm")
-                // Last ring in the window: if the app never refills it, alarms stop after this (ADR 0001).
-                if ring == ringing.last {
-                    title += " · " + String(localized: "Open DailyAlarm to keep alarms going")
-                }
-                _ = try await manager.schedule(id: UUID(), configuration: Self.configuration(for: ring, title: title))
+            let requests = alarmRequests(
+                from: plan, labels: labels,
+                defaultTitle: String(localized: "Alarm"),
+                lastRingNote: String(localized: "Open DailyAlarm to keep alarms going")
+            )
+            for request in requests {
+                _ = try await manager.schedule(id: UUID(), configuration: Self.configuration(for: request))
             }
             lastError = nil
         } catch {
@@ -75,16 +74,16 @@ final class RingScheduler {
         }
     }
 
-    nonisolated private static func configuration(for ring: PlannedRing, title: String) -> AlarmManager.AlarmConfiguration<DailyAlarmMetadata> {
+    nonisolated private static func configuration(for request: AlarmRequest) -> AlarmManager.AlarmConfiguration<DailyAlarmMetadata> {
         let alert = AlarmPresentation.Alert(
-            title: LocalizedStringResource(stringLiteral: title),
+            title: LocalizedStringResource(stringLiteral: request.title),
             stopButton: AlarmButton(text: "Stop", textColor: .white, systemImageName: "stop.circle"),
             secondaryButton: AlarmButton(text: "Snooze", textColor: .white, systemImageName: "zzz"),
             secondaryButtonBehavior: .countdown
         )
         return AlarmManager.AlarmConfiguration(
             countdownDuration: AlarmKit.Alarm.CountdownDuration(preAlert: nil, postAlert: Self.snoozeDuration),
-            schedule: .fixed(ring.date),
+            schedule: .fixed(request.date),
             attributes: AlarmAttributes(
                 presentation: AlarmPresentation(alert: alert),
                 metadata: DailyAlarmMetadata(),

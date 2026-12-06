@@ -182,6 +182,26 @@ struct PlanRingsTests {
         #expect(LocalDate(2026, 12, 7).startOfDay(in: buddhist) == at(2026, 12, 7))
     }
 
+    @Test("alarmRequests schedules only rings, skips Holidays, titles by label, and marks only the last ring")
+    func requestsFromPlan() {
+        // Mon 2026-12-07 .. Fri 12-11; Thu 12-10 is Constitution Day.
+        let cal = government([(LocalDate(2026, 12, 10), "Constitution Day")])
+        let labelled = alarm(7, 0, on: [.monday, .thursday])
+        let plain = alarm(8, 0, on: [.tuesday])
+        let plan = planRings(alarms: [labelled, plain], calendars: [cal],
+                             now: at(2026, 12, 6), calendar: bangkok, windowDays: 6)
+        let requests = alarmRequests(
+            from: plan, labels: [labelled.id: "Work", plain.id: nil],
+            defaultTitle: "Alarm", lastRingNote: "Open the app"
+        )
+        // Thu 12-10 is Skipped, so only Mon 07:00 and Tue 08:00 remain.
+        #expect(requests == [
+            AlarmRequest(alarmID: labelled.id, date: at(2026, 12, 7, 7), title: "Work"),
+            AlarmRequest(alarmID: plain.id, date: at(2026, 12, 8, 8), title: "Alarm · Open the app"),
+        ])
+        #expect(alarmRequests(from: [], labels: [:], defaultTitle: "Alarm", lastRingNote: "x").isEmpty)
+    }
+
     @Test("Excludes Occurrences already past and disabled Alarms; window ends after windowDays")
     func windowBounds() {
         // Mon 2026-12-07 08:00: today's 07:00 has passed; window ends Mon 12-14 08:00.
