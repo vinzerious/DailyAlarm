@@ -4,7 +4,7 @@ import SwiftUI
 
 @main
 struct DailyAlarmApp: App {
-    nonisolated static let refreshTaskID = "com.example.DailyAlarm.refresh"
+    nonisolated static let refreshTaskID = "dev.vinztudio.DailyAlarm.refresh"
 
     @State private var scheduler = RingScheduler()
     @State private var holidays = HolidayStore()

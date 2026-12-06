@@ -8,8 +8,8 @@ import Observation
 @Observable
 final class HolidayStore {
     /// Raw URL of `DailyAlarm/Resources/holidays.json` on this repo's default branch.
-    /// `nil` until the repo has a GitHub remote; remote updates are skipped meanwhile.
-    static let remoteURL: URL? = nil
+    /// `nil` skips remote updates.
+    static let remoteURL: URL? = URL(string: "https://raw.githubusercontent.com/vinzerious/DailyAlarm/main/DailyAlarm/Resources/holidays.json")
 
     private(set) var calendars: [HolidayCalendar]
 
