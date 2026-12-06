@@ -19,6 +19,8 @@ targets:
         CFBundleDisplayName: DailyAlarm
         UILaunchScreen: {}
         NSAlarmKitUsageDescription: DailyAlarm schedules your alarms so they ring on work days and stay quiet on holidays.
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [com.example.DailyAlarm.refresh]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.DailyAlarm

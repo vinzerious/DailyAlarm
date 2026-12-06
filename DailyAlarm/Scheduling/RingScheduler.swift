@@ -16,14 +16,25 @@ final class RingScheduler {
     private var pending: Task<Void, Never>?
 
     /// Re-plans the rolling window. Calls are serialized so cancel/schedule passes never interleave.
-    func replan(_ alarms: [DailyAlarmCore.Alarm], calendars: [HolidayCalendar]) {
+    /// Returns the pass so background work can wait for it.
+    @discardableResult
+    func replan(_ alarms: [DailyAlarmCore.Alarm], calendars: [HolidayCalendar]) -> Task<Void, Never> {
         let plan = planRings(alarms: alarms, calendars: calendars, now: .now, calendar: .current)
         let labels = Dictionary(uniqueKeysWithValues: alarms.map { ($0.id, $0.label) })
         let previous = pending
-        pending = Task {
+        let pass = Task {
             await previous?.value
             await self.apply(plan, labels: labels)
         }
+        pending = pass
+        return pass
+    }
+
+    /// Turns off spent One-time Alarms, then re-plans every Alarm.
+    @discardableResult
+    func replan(_ records: [AlarmRecord], holidays: HolidayStore) -> Task<Void, Never> {
+        records.filter(\.isSpentOneTime).forEach { $0.isEnabled = false }
+        return replan(records.map(\.core), calendars: holidays.calendars)
     }
 
     private func apply(_ plan: [PlannedRing], labels: [UUID: String?]) async {
@@ -39,8 +50,13 @@ final class RingScheduler {
             for existing in try manager.alarms {
                 try manager.cancel(id: existing.id)
             }
-            for ring in plan where ring.decision.rings {
-                let title = labels[ring.alarmID].flatMap { $0 }
+            let ringing = plan.filter(\.decision.rings)
+            for ring in ringing {
+                var title = labels[ring.alarmID].flatMap { $0 } ?? String(localized: "Alarm")
+                // Last ring in the window: if the app never refills it, alarms stop after this (ADR 0001).
+                if ring == ringing.last {
+                    title += " · " + String(localized: "Open DailyAlarm to keep alarms going")
+                }
                 _ = try await manager.schedule(id: UUID(), configuration: Self.configuration(for: ring, title: title))
             }
             lastError = nil
@@ -49,9 +65,9 @@ final class RingScheduler {
         }
     }
 
-    nonisolated private static func configuration(for ring: PlannedRing, title: String?) -> AlarmManager.AlarmConfiguration<DailyAlarmMetadata> {
+    nonisolated private static func configuration(for ring: PlannedRing, title: String) -> AlarmManager.AlarmConfiguration<DailyAlarmMetadata> {
         let alert = AlarmPresentation.Alert(
-            title: title.map { LocalizedStringResource(stringLiteral: $0) } ?? "Alarm",
+            title: LocalizedStringResource(stringLiteral: title),
             stopButton: AlarmButton(text: "Stop", textColor: .white, systemImageName: "stop.circle"),
             secondaryButton: AlarmButton(text: "Snooze", textColor: .white, systemImageName: "zzz"),
             secondaryButtonBehavior: .countdown

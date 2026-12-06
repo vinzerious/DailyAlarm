@@ -1,10 +1,23 @@
+import BackgroundTasks
 import SwiftData
 import SwiftUI
 
 @main
 struct DailyAlarmApp: App {
+    nonisolated static let refreshTaskID = "com.example.DailyAlarm.refresh"
+
     @State private var scheduler = RingScheduler()
     @State private var holidays = HolidayStore()
+    @Environment(\.scenePhase) private var scenePhase
+    private let container: ModelContainer
+
+    init() {
+        do {
+            container = try ModelContainer(for: AlarmRecord.self)
+        } catch {
+            fatalError("Cannot open the alarm store: \(error)")
+        }
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -12,6 +25,28 @@ struct DailyAlarmApp: App {
                 .environment(scheduler)
                 .environment(holidays)
         }
-        .modelContainer(for: AlarmRecord.self)
+        .modelContainer(container)
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { Self.scheduleRefresh() }
+        }
+        // Keeps the rolling window full while the app isn't opened (ADR 0001).
+        .backgroundTask(.appRefresh(Self.refreshTaskID)) {
+            await refreshInBackground()
+            Self.scheduleRefresh()
+        }
+    }
+
+    @MainActor
+    private func refreshInBackground() async {
+        await holidays.refresh()
+        let records = (try? container.mainContext.fetch(FetchDescriptor<AlarmRecord>())) ?? []
+        await scheduler.replan(records, holidays: holidays).value
+        try? container.mainContext.save()
+    }
+
+    nonisolated private static func scheduleRefresh() {
+        let request = BGAppRefreshTaskRequest(identifier: refreshTaskID)
+        request.earliestBeginDate = .now.addingTimeInterval(12 * 60 * 60)
+        try? BGTaskScheduler.shared.submit(request)
     }
 }

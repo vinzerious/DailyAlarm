@@ -6,6 +6,7 @@ struct AlarmListView: View {
     @Environment(\.modelContext) private var context
     @Environment(RingScheduler.self) private var scheduler
     @Environment(HolidayStore.self) private var holidays
+    @Environment(\.scenePhase) private var scenePhase
     @Query(sort: [SortDescriptor(\AlarmRecord.hour), SortDescriptor(\AlarmRecord.minute)])
     private var records: [AlarmRecord]
 
@@ -54,9 +55,14 @@ struct AlarmListView: View {
         }
         // Re-plan on launch and whenever any Alarm or the holiday data changes.
         .task(id: PlanInput(alarms: records.map(\.core), calendars: holidays.calendars)) {
-            // A One-time Alarm that has rung turns itself off (re-runs this task).
-            records.filter(\.isSpentOneTime).forEach { $0.isEnabled = false }
-            scheduler.replan(records.map(\.core), calendars: holidays.calendars)
+            scheduler.replan(records, holidays: holidays)
+        }
+        // On every foreground: refill the window (time has moved on) and look for holiday updates,
+        // which re-trigger the task above when they change the data.
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            guard phase == .active else { return }
+            scheduler.replan(records, holidays: holidays)
+            Task { await holidays.refresh() }
         }
     }
 

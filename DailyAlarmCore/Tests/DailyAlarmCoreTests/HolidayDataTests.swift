@@ -68,6 +68,29 @@ struct HolidayDataTests {
         #expect(calendars.allSatisfy { $0.years.allSatisfy { $0.holidays.count >= 15 } })
     }
 
+    @Test("merge: incoming replaces each (calendar, year) it contains; other years and calendars are kept")
+    func mergeData() {
+        let src = URL(string: "https://example.org/a.pdf")!
+        func year(_ y: Int, _ names: String...) -> HolidayYear {
+            HolidayYear(year: y, source: src, holidays: names.enumerated().map {
+                Holiday(date: LocalDate(y, 1, $0.offset + 1), nameTH: $0.element, nameEN: $0.element)
+            })
+        }
+        let stored = [
+            HolidayCalendar(id: .thaiGovernment, years: [year(2026, "old26")]),
+            HolidayCalendar(id: .bot, years: [year(2026, "bot26"), year(2027, "bot27-old")]),
+        ]
+        let incoming = [
+            HolidayCalendar(id: .bot, years: [year(2027, "bot27-new", "bot27-sub")]),
+            HolidayCalendar(id: .oic, years: [year(2027, "oic27")]),
+        ]
+        #expect(merge(stored: stored, incoming: incoming) == [
+            HolidayCalendar(id: .thaiGovernment, years: [year(2026, "old26")]),
+            HolidayCalendar(id: .bot, years: [year(2026, "bot26"), year(2027, "bot27-new", "bot27-sub")]),
+            HolidayCalendar(id: .oic, years: [year(2027, "oic27")]),
+        ])
+    }
+
     @Test("rejects the whole file on any invalid entry", arguments: invalidFiles)
     func rejects(_ name: String, data: Data, expected: HolidayDataError) {
         #expect(decodeHolidayData(data) == .failure(expected), "\(name)")

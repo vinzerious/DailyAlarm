@@ -9,7 +9,7 @@ Effort: high
 
 **Blocked by:** 03
 
-**Status:** ready-for-agent
+**Status:** done (remote URL unset until a GitHub remote exists)
 
 - [ ] `merge(stored:incoming:)` with tests: incoming replaces per (calendar, year), untouched years kept
 - [ ] Invalid remote file is ignored; last good data kept

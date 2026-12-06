@@ -2,14 +2,42 @@ import DailyAlarmCore
 import Foundation
 import Observation
 
-/// The Holiday Calendars the app plans against.
+/// The Holiday Calendars the app plans against: bundled data, with the last valid remote
+/// update merged over it per (calendar, year).
 @MainActor
 @Observable
 final class HolidayStore {
+    /// Raw URL of `DailyAlarm/Resources/holidays.json` on this repo's default branch.
+    /// `nil` until the repo has a GitHub remote; remote updates are skipped meanwhile.
+    static let remoteURL: URL? = nil
+
     private(set) var calendars: [HolidayCalendar]
 
+    private static var cacheURL: URL {
+        URL.applicationSupportDirectory.appending(path: "holidays-remote.json")
+    }
+
     init() {
-        calendars = Self.bundled()
+        let bundled = Self.bundled()
+        if let data = try? Data(contentsOf: Self.cacheURL), case .success(let cached) = decodeHolidayData(data) {
+            calendars = merge(stored: bundled, incoming: cached)
+        } else {
+            calendars = bundled
+        }
+    }
+
+    /// Fetches the remote file; a valid one is merged in and cached, anything else is ignored
+    /// so the last good data stays in use.
+    func refresh() async {
+        guard let url = Self.remoteURL,
+              let (data, response) = try? await URLSession.shared.data(from: url),
+              (response as? HTTPURLResponse)?.statusCode == 200,
+              case .success(let incoming) = decodeHolidayData(data)
+        else { return }
+        let merged = merge(stored: calendars, incoming: incoming)
+        try? FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true)
+        try? data.write(to: Self.cacheURL, options: .atomic)
+        if merged != calendars { calendars = merged }
     }
 
     /// Bundled data ships with the app and is covered by a decode test, so failure here is a build defect.

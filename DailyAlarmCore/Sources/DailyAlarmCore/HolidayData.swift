@@ -95,3 +95,19 @@ extension LocalDate {
         self.init(y, m, d)
     }
 }
+
+/// Applies a validated update over stored data: each (calendar, year) in `incoming` replaces the
+/// stored one; everything else is kept. Calendars keep stored order, new ones are appended; years are sorted.
+public func merge(stored: [HolidayCalendar], incoming: [HolidayCalendar]) -> [HolidayCalendar] {
+    var result = stored
+    for update in incoming {
+        guard let index = result.firstIndex(where: { $0.id == update.id }) else {
+            result.append(update)
+            continue
+        }
+        let replaced = Set(update.years.map(\.year))
+        let years = result[index].years.filter { !replaced.contains($0.year) } + update.years
+        result[index] = HolidayCalendar(id: update.id, years: years.sorted { $0.year < $1.year })
+    }
+    return result
+}
