@@ -75,6 +75,42 @@ struct HolidayDataTests {
         }
     }
 
+    @Test("end to end with the bundled data: a weekday Alarm skips exactly the real December 2026 Holidays in every calendar")
+    func bundledDataEndToEnd() throws {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appending(path: "DailyAlarm/Resources/holidays.json")
+        let calendars = try decodeHolidayData(Data(contentsOf: url)).get()
+        var bangkok = Calendar(identifier: .gregorian)
+        bangkok.timeZone = TimeZone(identifier: "Asia/Bangkok")!
+        let start = bangkok.date(from: DateComponents(year: 2026, month: 12, day: 7))!   // Monday
+
+        for id in [HolidayCalendarID.thaiGovernment, .bot, .oic] {
+            let alarm = Alarm(id: UUID(), hour: 7, minute: 0, repeatDays: Weekday.workdays,
+                              label: nil, calendarID: id, isEnabled: true)
+            let plan = planRings(alarms: [alarm], calendars: calendars, now: start, calendar: bangkok, windowDays: 30)
+            let skipped = plan.filter { !$0.decision.rings }.map(\.localDate)
+            // 7 Dec substitution for Father's Day, 10 Dec Constitution Day, 16 Dec Queen Sirikit's cremation, 31 Dec.
+            // (The window also reaches 1 Jan 2027, which BOT and OIC publish and Thai Government does not yet.)
+            #expect(skipped.filter { $0.year == 2026 } == [LocalDate(2026, 12, 7), LocalDate(2026, 12, 10),
+                                                          LocalDate(2026, 12, 16), LocalDate(2026, 12, 31)], "\(id)")
+            // What reaches the system scheduler never includes a Skipped day.
+            let requests = alarmRequests(from: plan, labels: [:], defaultTitle: "Alarm", lastRingNote: "x")
+            #expect(requests.count == plan.count - skipped.count, "\(id)")
+            #expect(!requests.contains { skipped.contains(LocalDate($0.date, in: bangkok)) }, "\(id)")
+        }
+
+        // 1 Jan 2027: BOT and OIC publish it; Thai Government 2027 is not announced, so it is an Uncovered Date and rings.
+        let newYear = bangkok.date(from: DateComponents(year: 2027, month: 1, day: 1))!
+        for (id, expected) in [(HolidayCalendarID.bot, false), (.oic, false), (.thaiGovernment, true)] {
+            let alarm = Alarm(id: UUID(), hour: 7, minute: 0, repeatDays: [.friday],
+                              label: nil, calendarID: id, isEnabled: true)
+            let plan = planRings(alarms: [alarm], calendars: calendars, now: newYear, calendar: bangkok, windowDays: 1)
+            #expect(plan.map(\.decision.rings) == [expected], "\(id) 2027-01-01")
+        }
+    }
+
     @Test("merge: incoming replaces each (calendar, year) it contains; other years and calendars are kept")
     func mergeData() {
         let src = URL(string: "https://example.org/a.pdf")!
