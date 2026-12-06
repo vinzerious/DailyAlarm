@@ -73,6 +73,11 @@ public struct HolidayCalendar: Hashable, Codable, Sendable {
         self.years = years
     }
 
+    /// Whether this calendar has published data for `year`; dates in other years are Uncovered Dates.
+    public func covers(year: Int) -> Bool {
+        years.contains { $0.year == year }
+    }
+
     public func holiday(on date: LocalDate) -> Holiday? {
         years.first { $0.year == date.year }?.holidays.first { $0.date == date }
     }
@@ -90,12 +95,32 @@ public struct Alarm: Hashable, Codable, Sendable, Identifiable {
     public var overrides: Set<LocalDate>
     /// Dates on which this Alarm stays silent.
     public var daysOff: Set<LocalDate>
+    /// For a One-time Alarm (no Repeat Days): the date it rings on, pinned when saved.
+    public var oneTimeDate: LocalDate?
+
+    public var isOneTime: Bool { repeatDays.isEmpty }
+
+    /// A copy with `oneTimeDate` pinned to the next date this Alarm's time comes round
+    /// (today if still ahead of `now`, else tomorrow); cleared for repeating Alarms.
+    public func pinningOneTime(now: Date, calendar: Calendar) -> Alarm {
+        var copy = self
+        guard isOneTime else {
+            copy.oneTimeDate = nil
+            return copy
+        }
+        let today = calendar.startOfDay(for: now)
+        let todayAtTime = calendar.date(bySettingHour: hour, minute: minute, second: 0, of: today)!
+        let day = todayAtTime > now ? today : calendar.date(byAdding: .day, value: 1, to: today)!
+        copy.oneTimeDate = LocalDate(day, in: calendar)
+        return copy
+    }
 
     public init(
         id: UUID, hour: Int, minute: Int, repeatDays: Set<Weekday>, label: String?,
         calendarID: HolidayCalendarID, isEnabled: Bool,
-        overrides: Set<LocalDate> = [], daysOff: Set<LocalDate> = []
+        overrides: Set<LocalDate> = [], daysOff: Set<LocalDate> = [], oneTimeDate: LocalDate? = nil
     ) {
+        self.oneTimeDate = oneTimeDate
         self.id = id
         self.hour = hour
         self.minute = minute
@@ -113,12 +138,14 @@ public struct PlannedRing: Hashable, Sendable {
     public enum Decision: Hashable, Sendable {
         case ring
         case ringOverride(Holiday)
+        /// Rings because the Holiday Calendar has no data for this date's year.
+        case ringUncovered
         case skipHoliday(Holiday)
         case skipDayOff
 
         public var rings: Bool {
             switch self {
-            case .ring, .ringOverride: true
+            case .ring, .ringOverride, .ringUncovered: true
             case .skipHoliday, .skipDayOff: false
             }
         }

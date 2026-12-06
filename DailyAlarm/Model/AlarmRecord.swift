@@ -17,6 +17,8 @@ final class AlarmRecord {
     var overrideDates: [String] = []
     /// Day Off dates as `yyyy-MM-dd`.
     var dayOffDates: [String] = []
+    /// One-time Alarm's pinned date as `yyyy-MM-dd`.
+    var oneTimeDateValue: String?
 
     init(hour: Int = 7, minute: Int = 0, repeatDays: Set<Weekday> = Weekday.workdays) {
         self.id = UUID()
@@ -54,7 +56,24 @@ final class AlarmRecord {
             id: id, hour: hour, minute: minute, repeatDays: repeatDays,
             label: label?.isEmpty == true ? nil : label,
             calendarID: calendarID, isEnabled: isEnabled,
-            overrides: overrides, daysOff: daysOff
+            overrides: overrides, daysOff: daysOff,
+            oneTimeDate: oneTimeDateValue.flatMap(LocalDate.init(iso:))
         )
+    }
+
+    /// Pins a One-time Alarm to the next time it comes round; call on save and when re-enabled.
+    func pinOneTime() {
+        oneTimeDateValue = core.pinningOneTime(now: .now, calendar: .current).oneTimeDate?.description
+    }
+
+    /// An enabled One-time Alarm whose moment has passed: it has rung and should turn itself off.
+    var isSpentOneTime: Bool {
+        let alarm = core
+        guard alarm.isOneTime, isEnabled else { return false }
+        guard let pinned = alarm.oneTimeDate,
+              let day = Calendar.current.date(from: DateComponents(year: pinned.year, month: pinned.month, day: pinned.day)),
+              let ringsAt = Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: day)
+        else { return true }
+        return ringsAt <= .now
     }
 }

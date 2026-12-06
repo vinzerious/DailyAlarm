@@ -9,7 +9,7 @@ Effort: medium
 
 **Blocked by:** 03
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] Tests: One-time Alarm on a Holiday rings; One-time Alarm after today's time rolls to tomorrow; Uncovered Date rings flagged
 - [ ] Warning surfaces in list / upcoming view when any planned Occurrence is uncovered

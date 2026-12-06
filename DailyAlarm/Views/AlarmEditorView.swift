@@ -81,6 +81,7 @@ struct AlarmEditorView: View {
         target.repeatDays = repeatDays
         target.calendarID = calendarID
         target.label = label.trimmingCharacters(in: .whitespaces)
+        target.pinOneTime()
         if record == nil { context.insert(target) }
         dismiss()
     }

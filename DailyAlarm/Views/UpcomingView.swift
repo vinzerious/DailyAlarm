@@ -50,7 +50,15 @@ private struct OccurrenceRow: View {
                     .foregroundStyle(ring.decision.rings ? Color.accentColor : .secondary)
                     .accessibilityLabel(ring.decision.rings ? Text("Rings") : Text("Silent"))
             }
-            if let holiday {
+            if record.repeatDays.isEmpty {
+                // One-time Alarm: Holidays don't apply.
+                Toggle("Day Off", isOn: membership(\.daysOff))
+            } else if ring.decision == .ringUncovered {
+                Text("No holiday data for this year yet. Rings normally.")
+                    .font(.subheadline)
+                    .foregroundStyle(.orange)
+                Toggle("Day Off", isOn: membership(\.daysOff))
+            } else if let holiday {
                 Text(holiday.localizedName)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)

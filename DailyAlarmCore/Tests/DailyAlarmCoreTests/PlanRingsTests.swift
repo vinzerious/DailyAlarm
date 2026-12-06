@@ -114,6 +114,41 @@ struct PlanRingsTests {
         #expect(!PlannedRing.Decision.skipDayOff.rings)
     }
 
+    @Test("One-time Alarm rings once on its pinned date, even on a Holiday; Day Off still applies")
+    func oneTimeAlarm() {
+        let cal = government([(LocalDate(2026, 12, 10), "Constitution Day")])
+        var onHoliday = alarm(7, 0, on: [])
+        onHoliday.oneTimeDate = LocalDate(2026, 12, 10)
+        var dayOff = alarm(8, 0, on: [])
+        dayOff.oneTimeDate = LocalDate(2026, 12, 11)
+        dayOff.daysOff = [LocalDate(2026, 12, 11)]
+        var passed = alarm(9, 0, on: [])
+        passed.oneTimeDate = LocalDate(2026, 12, 5)
+
+        let rings = planRings(alarms: [onHoliday, dayOff, passed], calendars: [cal],
+                              now: at(2026, 12, 7), calendar: bangkok, windowDays: 30)
+        #expect(rings.map(\.date) == [at(2026, 12, 10, 7), at(2026, 12, 11, 8)])
+        #expect(rings.map(\.decision) == [.ring, .skipDayOff])
+    }
+
+    @Test("pinningOneTime picks today if the time is still ahead, otherwise tomorrow")
+    func pinning() {
+        let a = alarm(7, 0, on: [])
+        #expect(a.pinningOneTime(now: at(2026, 12, 7, 6, 59), calendar: bangkok).oneTimeDate == LocalDate(2026, 12, 7))
+        #expect(a.pinningOneTime(now: at(2026, 12, 7, 7, 0), calendar: bangkok).oneTimeDate == LocalDate(2026, 12, 8))
+        #expect(alarm(7, 0, on: [.monday]).pinningOneTime(now: at(2026, 12, 7), calendar: bangkok).oneTimeDate == nil)
+    }
+
+    @Test("Uncovered Date rings and is flagged; covered years still Skip")
+    func uncoveredDate() {
+        // Government data covers 2026 only; Fri 2027-01-01 is uncovered.
+        let cal = government([(LocalDate(2026, 12, 31), "New Year's Eve")], years: [2026])
+        let rings = planRings(alarms: [alarm(7, 0, on: [.thursday, .friday])], calendars: [cal],
+                              now: at(2026, 12, 30), calendar: bangkok, windowDays: 3)
+        #expect(rings.map(\.decision) == [.skipHoliday(cal.holiday(on: LocalDate(2026, 12, 31))!), .ringUncovered])
+        #expect(PlannedRing.Decision.ringUncovered.rings)
+    }
+
     @Test("Excludes Occurrences already past and disabled Alarms; window ends after windowDays")
     func windowBounds() {
         // Mon 2026-12-07 08:00: today's 07:00 has passed; window ends Mon 12-14 08:00.

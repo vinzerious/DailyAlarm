@@ -19,6 +19,14 @@ struct AlarmListView: View {
                     Label(error, systemImage: "exclamationmark.triangle")
                         .foregroundStyle(.red)
                 }
+                ForEach(uncovered, id: \.self) { gap in
+                    Label(
+                        "\(Text(gap.calendar.displayName)) holidays for \(String(gap.year)) are not available yet. Alarms ring normally on those days.",
+                        systemImage: "calendar.badge.exclamationmark"
+                    )
+                    .font(.footnote)
+                    .foregroundStyle(.orange)
+                }
                 ForEach(records) { record in
                     NavigationLink(value: record) {
                         AlarmRow(record: record)
@@ -46,9 +54,27 @@ struct AlarmListView: View {
         }
         // Re-plan on launch and whenever any Alarm or the holiday data changes.
         .task(id: PlanInput(alarms: records.map(\.core), calendars: holidays.calendars)) {
+            // A One-time Alarm that has rung turns itself off (re-runs this task).
+            records.filter(\.isSpentOneTime).forEach { $0.isEnabled = false }
             scheduler.replan(records.map(\.core), calendars: holidays.calendars)
         }
     }
+
+    /// Calendar-years with no holiday data that an enabled Alarm will ring through.
+    private var uncovered: [CalendarYear] {
+        let plan = planRings(alarms: records.map(\.core), calendars: holidays.calendars, now: .now, calendar: .current)
+        let calendarOf = Dictionary(uniqueKeysWithValues: records.map { ($0.id, $0.calendarID) })
+        let gaps = plan.compactMap { ring -> CalendarYear? in
+            guard ring.decision == .ringUncovered, let id = calendarOf[ring.alarmID] else { return nil }
+            return CalendarYear(calendar: id, year: ring.localDate.year)
+        }
+        return Array(Set(gaps)).sorted { ($0.year, $0.calendar.rawValue) < ($1.year, $1.calendar.rawValue) }
+    }
+}
+
+private struct CalendarYear: Hashable {
+    let calendar: HolidayCalendarID
+    let year: Int
 }
 
 private struct PlanInput: Equatable {
@@ -60,7 +86,13 @@ private struct AlarmRow: View {
     @Bindable var record: AlarmRecord
 
     var body: some View {
-        Toggle(isOn: $record.isEnabled) {
+        Toggle(isOn: Binding(
+            get: { record.isEnabled },
+            set: { on in
+                record.isEnabled = on
+                if on { record.pinOneTime() }
+            }
+        )) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(String(format: "%02d:%02d", record.hour, record.minute))
                     .font(.largeTitle.monospacedDigit())
@@ -74,6 +106,7 @@ private struct AlarmRow: View {
 }
 
 func repeatSummary(_ days: Set<Weekday>) -> String {
+    if days.isEmpty { return String(localized: "Once") }
     let symbols = Calendar.current.shortWeekdaySymbols
     return days.sorted().map { symbols[$0.rawValue - 1] }.joined(separator: " ")
 }
