@@ -166,6 +166,22 @@ struct PlanRingsTests {
         #expect(PlannedRing.Decision.ringUncovered.rings)
     }
 
+    @Test("A Buddhist-era device calendar (Thai region default) still matches Gregorian Holiday dates")
+    func buddhistDeviceCalendar() {
+        var buddhist = Calendar(identifier: .buddhist)
+        buddhist.timeZone = bangkok.timeZone
+        let cal = government([(LocalDate(2026, 12, 10), "Constitution Day")])
+        let a = alarm(7, 0, on: [.thursday])
+        let rings = planRings(alarms: [a], calendars: [cal], now: at(2026, 12, 7), calendar: buddhist, windowDays: 7)
+        #expect(rings.map(\.localDate) == [LocalDate(2026, 12, 10)])
+        #expect(rings.map(\.decision.rings) == [false])
+
+        var once = alarm(7, 0, on: [])
+        once = once.pinningOneTime(now: at(2026, 12, 7), calendar: buddhist)
+        #expect(once.oneTimeDate == LocalDate(2026, 12, 7))
+        #expect(LocalDate(2026, 12, 7).startOfDay(in: buddhist) == at(2026, 12, 7))
+    }
+
     @Test("Excludes Occurrences already past and disabled Alarms; window ends after windowDays")
     func windowBounds() {
         // Mon 2026-12-07 08:00: today's 07:00 has passed; window ends Mon 12-14 08:00.

@@ -12,9 +12,22 @@ public struct LocalDate: Hashable, Comparable, Codable, Sendable, CustomStringCo
         self.day = day
     }
 
+    /// Holiday data is Gregorian. A device calendar may not be (Thai regions default to Buddhist,
+    /// where 2026 reads as 2569), so only its time zone is used.
+    private static func gregorian(like calendar: Calendar) -> Calendar {
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        return gregorian
+    }
+
     public init(_ date: Date, in calendar: Calendar) {
-        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        let c = Self.gregorian(like: calendar).dateComponents([.year, .month, .day], from: date)
         self.init(c.year!, c.month!, c.day!)
+    }
+
+    /// Midnight at the start of this date in `calendar`'s time zone.
+    public func startOfDay(in calendar: Calendar) -> Date? {
+        Self.gregorian(like: calendar).date(from: DateComponents(year: year, month: month, day: day))
     }
 
     public static func < (a: LocalDate, b: LocalDate) -> Bool {

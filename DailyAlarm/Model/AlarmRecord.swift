@@ -71,7 +71,7 @@ final class AlarmRecord {
         let alarm = core
         guard alarm.isOneTime, isEnabled else { return false }
         guard let pinned = alarm.oneTimeDate,
-              let day = Calendar.current.date(from: DateComponents(year: pinned.year, month: pinned.month, day: pinned.day)),
+              let day = pinned.startOfDay(in: .current),
               let ringsAt = Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: day)
         else { return true }
         return ringsAt <= .now
