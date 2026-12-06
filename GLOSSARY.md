@@ -25,7 +25,7 @@ One concrete date-and-time on which an Alarm would ring, before Holidays are app
 _Avoid_: Instance, trigger
 
 **Skip**:
-An Occurrence that does not ring because its date is a Holiday.
+An Occurrence that does not ring because its date is a Holiday in the Alarm's Holiday Calendar, or a Day Off for that Alarm.
 _Avoid_: Disable, mute, snooze
 
 **Override**:

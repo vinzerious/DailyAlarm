@@ -29,9 +29,9 @@ struct AlarmListView: View {
                     Label(error, systemImage: "exclamationmark.triangle")
                         .foregroundStyle(.red)
                 }
-                ForEach(uncovered, id: \.self) { gap in
+                ForEach(uncoveredYears, id: \.self) { uncovered in
                     Label(
-                        "\(Text(gap.calendar.displayName)) holidays for \(String(gap.year)) are not available yet. Alarms ring normally on those days.",
+                        "\(Text(uncovered.calendar.displayName)) holidays for \(String(uncovered.year)) are not available yet. Alarms ring normally on those days.",
                         systemImage: "calendar.badge.exclamationmark"
                     )
                     .font(.footnote)
@@ -90,14 +90,14 @@ struct AlarmListView: View {
     }
 
     /// Calendar-years with no holiday data that an enabled Alarm will ring through.
-    private var uncovered: [CalendarYear] {
+    private var uncoveredYears: [CalendarYear] {
         let plan = planRings(alarms: records.map(\.core), calendars: holidays.calendars, now: .now, calendar: .current)
         let calendarOf = Dictionary(uniqueKeysWithValues: records.map { ($0.id, $0.calendarID) })
-        let gaps = plan.compactMap { ring -> CalendarYear? in
+        let years = plan.compactMap { ring -> CalendarYear? in
             guard ring.decision == .ringUncovered, let id = calendarOf[ring.alarmID] else { return nil }
             return CalendarYear(calendar: id, year: ring.localDate.year)
         }
-        return Array(Set(gaps)).sorted { ($0.year, $0.calendar.rawValue) < ($1.year, $1.calendar.rawValue) }
+        return Array(Set(years)).sorted { ($0.year, $0.calendar.rawValue) < ($1.year, $1.calendar.rawValue) }
     }
 }
 
