@@ -112,6 +112,23 @@ struct PlanRingsTests {
         #expect(decisions[LocalDate(2026, 12, 11)] == .ring)
         #expect(PlannedRing.Decision.ringOverride(constitution).rings)
         #expect(!PlannedRing.Decision.skipDayOff.rings)
+
+        a.overrides = []
+        let restored = planRings(alarms: [a], calendars: [cal], now: at(2026, 12, 6), calendar: bangkok, windowDays: 30)
+        #expect(restored.first { $0.localDate == LocalDate(2026, 12, 10) }?.decision == .skipHoliday(constitution))
+    }
+
+    @Test("A substitution day is Skipped like any Holiday; the weekend Holiday it replaces Skips weekend Alarms")
+    func substitutionDay() {
+        // Sat 2026-12-05 Father's Day, substituted on Mon 2026-12-07.
+        let cal = government([
+            (LocalDate(2026, 12, 5), "Father's Day"),
+            (LocalDate(2026, 12, 7), "Substitution for Father's Day"),
+        ])
+        let rings = planRings(alarms: [alarm(7, 0, on: [.saturday, .monday, .tuesday])], calendars: [cal],
+                              now: at(2026, 12, 4), calendar: bangkok, windowDays: 5)
+        #expect(rings.map(\.localDate) == [LocalDate(2026, 12, 5), LocalDate(2026, 12, 7), LocalDate(2026, 12, 8)])
+        #expect(rings.map(\.decision.rings) == [false, false, true])
     }
 
     @Test("One-time Alarm rings once on its pinned date, even on a Holiday; Day Off still applies")

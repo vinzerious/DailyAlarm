@@ -77,6 +77,10 @@ struct AlarmListView: View {
         }
         // On every foreground: refill the window (time has moved on) and look for holiday updates,
         // which re-trigger the task above when they change the data.
+        // Fixed-date rings are absolute instants: re-plan so 07:00 means 07:00 in the new zone.
+        .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
+            scheduler.replan(records, holidays: holidays)
+        }
         .onChange(of: scenePhase, initial: true) { _, phase in
             guard phase == .active else { return }
             scheduler.refreshAuthorization()

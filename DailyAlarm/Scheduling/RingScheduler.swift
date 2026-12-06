@@ -64,7 +64,9 @@ final class RingScheduler {
             return
         }
         do {
-            for existing in try manager.alarms {
+            // Replace only alarms still waiting to fire; one that is alerting, snoozed or paused
+            // belongs to an Occurrence already past and must keep running.
+            for existing in try manager.alarms where existing.state == .scheduled {
                 try manager.cancel(id: existing.id)
             }
             let ringing = plan.filter(\.decision.rings)

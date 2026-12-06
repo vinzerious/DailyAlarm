@@ -66,6 +66,13 @@ struct HolidayDataTests {
         // Thai Government 2027 is not yet announced by the Cabinet (as of 2026-12): an Uncovered year.
         #expect(covered == ["thaiGovernment 2026", "bot 2026", "bot 2027", "oic 2026", "oic 2027"])
         #expect(calendars.allSatisfy { $0.years.allSatisfy { $0.holidays.count >= 15 } })
+        // Weekend-dated Holidays must be listed too, not only their weekday substitutes:
+        // 5 December (Father's Day) is a Holiday in every calendar-year, and falls on a weekend in 2026 and 2027.
+        for calendar in calendars {
+            for year in calendar.years {
+                #expect(calendar.holiday(on: LocalDate(year.year, 12, 5)) != nil, "\(calendar.id) \(year.year) lacks 5 Dec")
+            }
+        }
     }
 
     @Test("merge: incoming replaces each (calendar, year) it contains; other years and calendars are kept")

@@ -13,8 +13,11 @@ final class HolidayStore {
 
     private(set) var calendars: [HolidayCalendar]
 
+    /// Keyed by app build, so a cached remote file never overrides newer data shipped in an app update;
+    /// the next foreground refetches it.
     private static var cacheURL: URL {
-        URL.applicationSupportDirectory.appending(path: "holidays-remote.json")
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
+        return URL.applicationSupportDirectory.appending(path: "holidays-remote-\(build).json")
     }
 
     init() {
