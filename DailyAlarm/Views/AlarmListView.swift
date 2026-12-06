@@ -7,6 +7,7 @@ struct AlarmListView: View {
     @Environment(RingScheduler.self) private var scheduler
     @Environment(HolidayStore.self) private var holidays
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
     @Query(sort: [SortDescriptor(\AlarmRecord.hour), SortDescriptor(\AlarmRecord.minute)])
     private var records: [AlarmRecord]
 
@@ -16,7 +17,15 @@ struct AlarmListView: View {
     var body: some View {
         NavigationStack {
             List {
-                if let error = scheduler.lastError {
+                if scheduler.authorizationState == .denied {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label("Alarm permission is off. Enable it in Settings.", systemImage: "exclamationmark.triangle")
+                            .foregroundStyle(.red)
+                        Button("Open Settings") {
+                            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                        }
+                    }
+                } else if scheduler.authorizationState == .authorized, let error = scheduler.lastError {
                     Label(error, systemImage: "exclamationmark.triangle")
                         .foregroundStyle(.red)
                 }
@@ -53,6 +62,15 @@ struct AlarmListView: View {
             .sheet(isPresented: $isAdding) { AlarmEditorView(record: nil) }
             .sheet(item: $editing) { AlarmEditorView(record: $0) }
         }
+        // Explain before the first system prompt; the sheet closes once the user has answered.
+        .sheet(isPresented: Binding(get: { scheduler.authorizationState == .notDetermined }, set: { _ in })) {
+            AlarmPermissionView { Task { await scheduler.requestAuthorization() } }
+        }
+        .task { await scheduler.observeAuthorization() }
+        // Fill the window as soon as permission is granted, here or in Settings.
+        .onChange(of: scheduler.authorizationState) { _, state in
+            if state == .authorized { scheduler.replan(records, holidays: holidays) }
+        }
         // Re-plan on launch and whenever any Alarm or the holiday data changes.
         .task(id: PlanInput(alarms: records.map(\.core), calendars: holidays.calendars)) {
             scheduler.replan(records, holidays: holidays)
@@ -61,6 +79,7 @@ struct AlarmListView: View {
         // which re-trigger the task above when they change the data.
         .onChange(of: scenePhase, initial: true) { _, phase in
             guard phase == .active else { return }
+            scheduler.refreshAuthorization()
             scheduler.replan(records, holidays: holidays)
             Task { await holidays.refresh() }
         }

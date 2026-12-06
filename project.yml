@@ -1,5 +1,6 @@
 name: DailyAlarm
 options:
+  developmentLanguage: en
   deploymentTarget:
     iOS: "26.0"
 packages:
@@ -17,6 +18,7 @@ targets:
       path: DailyAlarm/Info.plist
       properties:
         CFBundleDisplayName: DailyAlarm
+        CFBundleLocalizations: [en, th]
         UILaunchScreen: {}
         NSAlarmKitUsageDescription: DailyAlarm schedules your alarms so they ring on work days and stay quiet on holidays.
         UIBackgroundModes: [fetch]
@@ -25,4 +27,6 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.DailyAlarm
         SWIFT_VERSION: "6.0"
+        SWIFT_EMIT_LOC_STRINGS: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
         TARGETED_DEVICE_FAMILY: "1"

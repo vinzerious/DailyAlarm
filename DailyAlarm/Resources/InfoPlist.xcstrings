@@ -1,0 +1,24 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSAlarmKitUsageDescription" : {
+      "comment" : "Privacy - AlarmKit Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "DailyAlarm schedules your alarms so they ring on work days and stay quiet on holidays."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DailyAlarm ตั้งนาฬิกาปลุกให้ดังในวันทำงานและเงียบในวันหยุด"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

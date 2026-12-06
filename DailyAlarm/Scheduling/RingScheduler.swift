@@ -13,7 +13,26 @@ final class RingScheduler {
     nonisolated static let snoozeDuration: TimeInterval = 9 * 60
 
     private(set) var lastError: String?
+    private(set) var authorizationState = AlarmManager.shared.authorizationState
     private var pending: Task<Void, Never>?
+
+    /// Shows the system prompt. Call only after the user has seen the permission explanation.
+    func requestAuthorization() async {
+        _ = try? await AlarmManager.shared.requestAuthorization()
+        refreshAuthorization()
+    }
+
+    /// Picks up changes the user made in Settings while the app was away.
+    func refreshAuthorization() {
+        authorizationState = AlarmManager.shared.authorizationState
+    }
+
+    /// Mirrors AlarmKit authorization changes for as long as the caller's task lives.
+    func observeAuthorization() async {
+        for await state in AlarmManager.shared.authorizationUpdates {
+            authorizationState = state
+        }
+    }
 
     /// Re-plans the rolling window. Calls are serialized so cancel/schedule passes never interleave.
     /// Returns the pass so background work can wait for it.
@@ -39,14 +58,12 @@ final class RingScheduler {
 
     private func apply(_ plan: [PlannedRing], labels: [UUID: String?]) async {
         let manager = AlarmManager.shared
+        // Authorization is requested by the permission explanation screen, never from here.
+        guard manager.authorizationState == .authorized else {
+            lastError = String(localized: "Alarm permission is off. Enable it in Settings.")
+            return
+        }
         do {
-            if manager.authorizationState == .notDetermined {
-                _ = try await manager.requestAuthorization()
-            }
-            guard manager.authorizationState == .authorized else {
-                lastError = String(localized: "Alarm permission is off. Enable it in Settings.")
-                return
-            }
             for existing in try manager.alarms {
                 try manager.cancel(id: existing.id)
             }

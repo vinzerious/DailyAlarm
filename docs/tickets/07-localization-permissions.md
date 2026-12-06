@@ -9,7 +9,7 @@ Effort: medium
 
 **Blocked by:** 04, 05, 06
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] String Catalog with th + en for every user-facing string
 - [ ] Holiday name: th device → nameTH, else nameEN

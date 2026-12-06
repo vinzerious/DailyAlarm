@@ -1,0 +1,352 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ holidays for %@ are not available yet. Alarms ring normally on those days." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ holidays for %2$@ are not available yet. Alarms ring normally on those days."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยังไม่มีข้อมูลวันหยุดของ%1$@ ปี %2$@ นาฬิกาปลุกจะดังตามปกติในวันดังกล่าว"
+          }
+        }
+      }
+    },
+    "Add Alarm" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เพิ่มนาฬิกาปลุก"
+          }
+        }
+      }
+    },
+    "Alarm" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "นาฬิกาปลุก"
+          }
+        }
+      }
+    },
+    "Alarm permission is off. Enable it in Settings." : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สิทธิ์การปลุกปิดอยู่ เปิดได้ในการตั้งค่า"
+          }
+        }
+      }
+    },
+    "Allow Alarms" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อนุญาตการปลุก"
+          }
+        }
+      }
+    },
+    "Bank of Thailand (BOT)" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ธนาคารแห่งประเทศไทย (ธปท.)"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยกเลิก"
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ดำเนินการต่อ"
+          }
+        }
+      }
+    },
+    "DailyAlarm" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DailyAlarm"
+          }
+        }
+      }
+    },
+    "DailyAlarm needs permission to schedule alarms so they ring on your work days, even in Silent mode or Focus, and stay quiet on the holidays you choose." : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DailyAlarm ต้องได้รับอนุญาตให้ตั้งการปลุก เพื่อให้ดังในวันทำงานแม้อยู่ในโหมดเงียบหรือโฟกัส และเงียบในวันหยุดที่คุณเลือก"
+          }
+        }
+      }
+    },
+    "Day Off" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "วันหยุดส่วนตัว"
+          }
+        }
+      }
+    },
+    "Delete Alarm" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ลบนาฬิกาปลุก"
+          }
+        }
+      }
+    },
+    "Edit" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แก้ไข"
+          }
+        }
+      }
+    },
+    "Edit Alarm" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แก้ไขนาฬิกาปลุก"
+          }
+        }
+      }
+    },
+    "Label" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ป้ายกำกับ"
+          }
+        }
+      }
+    },
+    "No Alarms" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่มีนาฬิกาปลุก"
+          }
+        }
+      }
+    },
+    "No holiday data for this year yet. Rings normally." : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยังไม่มีข้อมูลวันหยุดของปีนี้ จะดังตามปกติ"
+          }
+        }
+      }
+    },
+    "Office of Insurance Commission (OIC)" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สำนักงาน คปภ. (OIC)"
+          }
+        }
+      }
+    },
+    "Once" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ครั้งเดียว"
+          }
+        }
+      }
+    },
+    "Open DailyAlarm to keep alarms going" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิด DailyAlarm เพื่อให้ปลุกต่อเนื่อง"
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดการตั้งค่า"
+          }
+        }
+      }
+    },
+    "Repeat" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ทำซ้ำ"
+          }
+        }
+      }
+    },
+    "Ring anyway" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ปลุกแม้เป็นวันหยุด"
+          }
+        }
+      }
+    },
+    "Rings" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ดัง"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึก"
+          }
+        }
+      }
+    },
+    "Silent" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่ดัง"
+          }
+        }
+      }
+    },
+    "Skip holidays of" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "งดปลุกในวันหยุดของ"
+          }
+        }
+      }
+    },
+    "Snooze" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เลื่อนปลุก"
+          }
+        }
+      }
+    },
+    "Stop" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หยุด"
+          }
+        }
+      }
+    },
+    "Tap + to add an alarm." : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แตะ + เพื่อเพิ่มนาฬิกาปลุก"
+          }
+        }
+      }
+    },
+    "Thai Government" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ราชการไทย"
+          }
+        }
+      }
+    },
+    "The alarm stays silent on this calendar's holidays." : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "นาฬิกาปลุกจะไม่ดังในวันหยุดของปฏิทินนี้"
+          }
+        }
+      }
+    },
+    "This alarm is off. Nothing will ring." : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "นาฬิกาปลุกนี้ปิดอยู่ จะไม่มีการปลุก"
+          }
+        }
+      }
+    },
+    "Time" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เวลา"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
