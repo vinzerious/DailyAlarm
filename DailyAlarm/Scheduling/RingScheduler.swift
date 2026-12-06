@@ -12,7 +12,7 @@ struct DailyAlarmMetadata: AlarmMetadata {}
 final class RingScheduler {
     nonisolated static let snoozeDuration: TimeInterval = 9 * 60
 
-    private(set) var lastError: String?
+    private(set) var lastError: (any Error)?
     private(set) var authorizationState = AlarmManager.shared.authorizationState
     private var pending: Task<Void, Never>?
 
@@ -49,20 +49,11 @@ final class RingScheduler {
         return pass
     }
 
-    /// Turns off spent One-time Alarms, then re-plans every Alarm.
-    @discardableResult
-    func replan(_ records: [AlarmRecord], holidays: HolidayStore) -> Task<Void, Never> {
-        records.filter(\.isSpentOneTime).forEach { $0.isEnabled = false }
-        return replan(records.map(\.core), calendars: holidays.calendars)
-    }
-
     private func apply(_ plan: [PlannedRing], labels: [UUID: String?]) async {
         let manager = AlarmManager.shared
         // Authorization is requested by the permission explanation screen, never from here.
-        guard manager.authorizationState == .authorized else {
-            lastError = String(localized: "Alarm permission is off. Enable it in Settings.")
-            return
-        }
+        // The list view shows its own permission banner for this case.
+        guard manager.authorizationState == .authorized else { return }
         do {
             // Replace only alarms still waiting to fire; one that is alerting, snoozed or paused
             // belongs to an Occurrence already past and must keep running.
@@ -80,7 +71,7 @@ final class RingScheduler {
             }
             lastError = nil
         } catch {
-            lastError = error.localizedDescription
+            lastError = error
         }
     }
 

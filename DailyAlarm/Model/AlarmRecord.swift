@@ -2,6 +2,15 @@ import DailyAlarmCore
 import Foundation
 import SwiftData
 
+extension Sequence<AlarmRecord> {
+    /// Turns off One-time Alarms that have rung, then returns every Alarm ready for planning.
+    func retiringSpentOneTimes() -> [DailyAlarmCore.Alarm] {
+        let records = Array(self)
+        records.filter(\.isSpentOneTime).forEach { $0.isEnabled = false }
+        return records.map(\.core)
+    }
+}
+
 /// Persisted Alarm. Maps to the core `Alarm` used for planning.
 @Model
 final class AlarmRecord {

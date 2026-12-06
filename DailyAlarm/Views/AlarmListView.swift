@@ -26,7 +26,7 @@ struct AlarmListView: View {
                         }
                     }
                 } else if scheduler.authorizationState == .authorized, let error = scheduler.lastError {
-                    Label(error, systemImage: "exclamationmark.triangle")
+                    Label(error.localizedDescription, systemImage: "exclamationmark.triangle")
                         .foregroundStyle(.red)
                 }
                 ForEach(uncoveredYears, id: \.self) { uncovered in
@@ -69,24 +69,28 @@ struct AlarmListView: View {
         .task { await scheduler.observeAuthorization() }
         // Fill the window as soon as permission is granted, here or in Settings.
         .onChange(of: scheduler.authorizationState) { _, state in
-            if state == .authorized { scheduler.replan(records, holidays: holidays) }
+            if state == .authorized { replan() }
         }
         // Re-plan on launch and whenever any Alarm or the holiday data changes.
         .task(id: PlanInput(alarms: records.map(\.core), calendars: holidays.calendars)) {
-            scheduler.replan(records, holidays: holidays)
+            replan()
         }
         // On every foreground: refill the window (time has moved on) and look for holiday updates,
         // which re-trigger the task above when they change the data.
         // Fixed-date rings are absolute instants: re-plan so 07:00 means 07:00 in the new zone.
         .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
-            scheduler.replan(records, holidays: holidays)
+            replan()
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
             guard phase == .active else { return }
             scheduler.refreshAuthorization()
-            scheduler.replan(records, holidays: holidays)
+            replan()
             Task { await holidays.refresh() }
         }
+    }
+
+    private func replan() {
+        scheduler.replan(records.retiringSpentOneTimes(), calendars: holidays.calendars)
     }
 
     /// Calendar-years with no holiday data that an enabled Alarm will ring through.

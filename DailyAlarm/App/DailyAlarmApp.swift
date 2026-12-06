@@ -40,7 +40,7 @@ struct DailyAlarmApp: App {
     private func refreshInBackground() async {
         await holidays.refresh()
         let records = (try? container.mainContext.fetch(FetchDescriptor<AlarmRecord>())) ?? []
-        await scheduler.replan(records, holidays: holidays).value
+        await scheduler.replan(records.retiringSpentOneTimes(), calendars: holidays.calendars).value
         try? container.mainContext.save()
     }
 
