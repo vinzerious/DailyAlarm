@@ -13,6 +13,10 @@ final class AlarmRecord {
     var calendarIDValue: String
     var isEnabled: Bool
     var createdAt: Date
+    /// Override dates as `yyyy-MM-dd`.
+    var overrideDates: [String] = []
+    /// Day Off dates as `yyyy-MM-dd`.
+    var dayOffDates: [String] = []
 
     init(hour: Int = 7, minute: Int = 0, repeatDays: Set<Weekday> = Weekday.workdays) {
         self.id = UUID()
@@ -35,11 +39,22 @@ final class AlarmRecord {
         set { calendarIDValue = newValue.rawValue }
     }
 
+    var overrides: Set<LocalDate> {
+        get { Set(overrideDates.compactMap(LocalDate.init(iso:))) }
+        set { overrideDates = newValue.sorted().map(\.description) }
+    }
+
+    var daysOff: Set<LocalDate> {
+        get { Set(dayOffDates.compactMap(LocalDate.init(iso:))) }
+        set { dayOffDates = newValue.sorted().map(\.description) }
+    }
+
     var core: DailyAlarmCore.Alarm {
         DailyAlarmCore.Alarm(
             id: id, hour: hour, minute: minute, repeatDays: repeatDays,
             label: label?.isEmpty == true ? nil : label,
-            calendarID: calendarID, isEnabled: isEnabled
+            calendarID: calendarID, isEnabled: isEnabled,
+            overrides: overrides, daysOff: daysOff
         )
     }
 }

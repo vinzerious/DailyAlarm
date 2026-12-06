@@ -20,9 +20,12 @@ struct AlarmListView: View {
                         .foregroundStyle(.red)
                 }
                 ForEach(records) { record in
-                    AlarmRow(record: record)
-                        .contentShape(Rectangle())
-                        .onTapGesture { editing = record }
+                    NavigationLink(value: record) {
+                        AlarmRow(record: record)
+                    }
+                    .swipeActions(edge: .leading) {
+                        Button("Edit") { editing = record }
+                    }
                 }
                 .onDelete { offsets in
                     offsets.map { records[$0] }.forEach(context.delete)
@@ -34,6 +37,7 @@ struct AlarmListView: View {
                 }
             }
             .navigationTitle("DailyAlarm")
+            .navigationDestination(for: AlarmRecord.self) { UpcomingView(record: $0) }
             .toolbar {
                 Button("Add Alarm", systemImage: "plus") { isAdding = true }
             }

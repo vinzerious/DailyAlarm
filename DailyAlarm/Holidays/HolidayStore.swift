@@ -25,6 +25,13 @@ final class HolidayStore {
     }
 }
 
+extension Holiday {
+    /// Thai name on a Thai-language device, English otherwise.
+    var localizedName: String {
+        Locale.current.language.languageCode == .thai ? nameTH : nameEN
+    }
+}
+
 extension HolidayCalendarID {
     var displayName: LocalizedStringResource {
         switch self {

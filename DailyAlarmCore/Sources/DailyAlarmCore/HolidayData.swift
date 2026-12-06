@@ -83,7 +83,7 @@ private func validated(_ raw: RawCalendar) throws(HolidayDataError) -> HolidayCa
 
 extension LocalDate {
     /// Parses `yyyy-MM-dd`; nil unless the date exists in the Gregorian calendar.
-    init?(iso: String) {
+    public init?(iso: String) {
         let parts = iso.split(separator: "-", omittingEmptySubsequences: false)
         guard parts.count == 3, parts[0].count == 4, parts[1].count == 2, parts[2].count == 2,
               let y = Int(parts[0]), let m = Int(parts[1]), let d = Int(parts[2])

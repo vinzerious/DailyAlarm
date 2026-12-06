@@ -86,10 +86,15 @@ public struct Alarm: Hashable, Codable, Sendable, Identifiable {
     public var label: String?
     public var calendarID: HolidayCalendarID
     public var isEnabled: Bool
+    /// Holidays on which this Alarm rings anyway.
+    public var overrides: Set<LocalDate>
+    /// Dates on which this Alarm stays silent.
+    public var daysOff: Set<LocalDate>
 
     public init(
         id: UUID, hour: Int, minute: Int, repeatDays: Set<Weekday>, label: String?,
-        calendarID: HolidayCalendarID, isEnabled: Bool
+        calendarID: HolidayCalendarID, isEnabled: Bool,
+        overrides: Set<LocalDate> = [], daysOff: Set<LocalDate> = []
     ) {
         self.id = id
         self.hour = hour
@@ -98,6 +103,8 @@ public struct Alarm: Hashable, Codable, Sendable, Identifiable {
         self.label = label
         self.calendarID = calendarID
         self.isEnabled = isEnabled
+        self.overrides = overrides
+        self.daysOff = daysOff
     }
 }
 
@@ -105,11 +112,15 @@ public struct Alarm: Hashable, Codable, Sendable, Identifiable {
 public struct PlannedRing: Hashable, Sendable {
     public enum Decision: Hashable, Sendable {
         case ring
+        case ringOverride(Holiday)
         case skipHoliday(Holiday)
+        case skipDayOff
 
         public var rings: Bool {
-            if case .ring = self { return true }
-            return false
+            switch self {
+            case .ring, .ringOverride: true
+            case .skipHoliday, .skipDayOff: false
+            }
         }
     }
 

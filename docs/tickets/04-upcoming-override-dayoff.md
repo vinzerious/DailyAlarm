@@ -9,7 +9,7 @@ Effort: medium
 
 **Blocked by:** 03
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] Precedence implemented: Day Off → skip; Holiday + Override → ring; Holiday → skip; else ring
 - [ ] Tests: Override rings, Day Off skips, Day Off on Holiday skips, removing Override restores Skip

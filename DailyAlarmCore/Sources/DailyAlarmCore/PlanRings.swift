@@ -24,9 +24,16 @@ public func planRings(
                 date > now, date < end
             else { continue }
             let localDate = LocalDate(day, in: calendar)
-            let decision: PlannedRing.Decision = holidays?.holiday(on: localDate).map { .skipHoliday($0) } ?? .ring
+            let decision = decide(alarm, on: localDate, holidays: holidays)
             rings.append(PlannedRing(alarmID: alarm.id, localDate: localDate, date: date, decision: decision))
         }
     }
     return rings.sorted { $0.date < $1.date }
+}
+
+/// Precedence: Day Off → skip; Holiday with Override → ring; Holiday → skip; else ring.
+private func decide(_ alarm: Alarm, on date: LocalDate, holidays: HolidayCalendar?) -> PlannedRing.Decision {
+    if alarm.daysOff.contains(date) { return .skipDayOff }
+    guard let holiday = holidays?.holiday(on: date) else { return .ring }
+    return alarm.overrides.contains(date) ? .ringOverride(holiday) : .skipHoliday(holiday)
 }

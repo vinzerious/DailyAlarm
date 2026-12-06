@@ -89,6 +89,31 @@ struct PlanRingsTests {
         #expect(rings.first { $0.alarmID == bot.id }?.decision.rings == true)
     }
 
+    @Test("Override rings on its Holiday only; Day Off silences an ordinary day; Day Off wins on a Holiday")
+    func overrideAndDayOff() {
+        // Mon 12-07 ordinary, Thu 12-10 Constitution Day, Thu 12-31 New Year's Eve, Fri 01-01 New Year's Day.
+        let cal = government([
+            (LocalDate(2026, 12, 10), "Constitution Day"),
+            (LocalDate(2026, 12, 31), "New Year's Eve"),
+            (LocalDate(2027, 1, 1), "New Year's Day"),
+        ])
+        var a = alarm(7, 0, on: [.monday, .thursday, .friday])
+        a.overrides = [LocalDate(2026, 12, 10), LocalDate(2027, 1, 1)]
+        a.daysOff = [LocalDate(2026, 12, 7), LocalDate(2027, 1, 1)]
+        let rings = planRings(alarms: [a], calendars: [cal], now: at(2026, 12, 6), calendar: bangkok, windowDays: 30)
+        let decisions = Dictionary(uniqueKeysWithValues: rings.map { ($0.localDate, $0.decision) })
+
+        let constitution = cal.holiday(on: LocalDate(2026, 12, 10))!
+        let newYearsEve = cal.holiday(on: LocalDate(2026, 12, 31))!
+        #expect(decisions[LocalDate(2026, 12, 7)] == .skipDayOff)
+        #expect(decisions[LocalDate(2026, 12, 10)] == .ringOverride(constitution))
+        #expect(decisions[LocalDate(2026, 12, 31)] == .skipHoliday(newYearsEve))
+        #expect(decisions[LocalDate(2027, 1, 1)] == .skipDayOff)
+        #expect(decisions[LocalDate(2026, 12, 11)] == .ring)
+        #expect(PlannedRing.Decision.ringOverride(constitution).rings)
+        #expect(!PlannedRing.Decision.skipDayOff.rings)
+    }
+
     @Test("Excludes Occurrences already past and disabled Alarms; window ends after windowDays")
     func windowBounds() {
         // Mon 2026-12-07 08:00: today's 07:00 has passed; window ends Mon 12-14 08:00.
