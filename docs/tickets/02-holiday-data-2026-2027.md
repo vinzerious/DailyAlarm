@@ -9,7 +9,7 @@ Effort: high
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done (pending user data review)
 
 - [ ] Thai Government 2026 + 2027 from Cabinet / Secretariat announcements
 - [ ] BOT 2026 + 2027 financial-institution holidays from bot.or.th announcements

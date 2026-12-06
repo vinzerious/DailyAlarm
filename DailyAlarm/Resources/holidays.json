@@ -1,0 +1,535 @@
+{
+  "schemaVersion": 1,
+  "calendars": [
+    {
+      "id": "thaiGovernment",
+      "years": [
+        {
+          "year": 2026,
+          "source": "https://www.thaigov.go.th/uploads/document/74/2026/11/pdf/20261110173458_4547.pdf",
+          "holidays": [
+            {
+              "date": "2026-01-01",
+              "nameTH": "วันขึ้นปีใหม่",
+              "nameEN": "New Year's Day"
+            },
+            {
+              "date": "2026-01-02",
+              "nameTH": "วันหยุดราชการเพิ่มเป็นกรณีพิเศษ",
+              "nameEN": "Additional special holiday"
+            },
+            {
+              "date": "2026-03-03",
+              "nameTH": "วันมาฆบูชา",
+              "nameEN": "Makha Bucha Day"
+            },
+            {
+              "date": "2026-04-06",
+              "nameTH": "วันพระบาทสมเด็จพระพุทธยอดฟ้าจุฬาโลกมหาราช และวันที่ระลึกมหาจักรีบรมราชวงศ์",
+              "nameEN": "Chakri Memorial Day"
+            },
+            {
+              "date": "2026-04-13",
+              "nameTH": "วันสงกรานต์",
+              "nameEN": "Songkran Festival"
+            },
+            {
+              "date": "2026-04-14",
+              "nameTH": "วันสงกรานต์",
+              "nameEN": "Songkran Festival"
+            },
+            {
+              "date": "2026-04-15",
+              "nameTH": "วันสงกรานต์",
+              "nameEN": "Songkran Festival"
+            },
+            {
+              "date": "2026-05-04",
+              "nameTH": "วันฉัตรมงคล",
+              "nameEN": "Coronation Day"
+            },
+            {
+              "date": "2026-05-13",
+              "nameTH": "วันพืชมงคล",
+              "nameEN": "Royal Ploughing Ceremony Day"
+            },
+            {
+              "date": "2026-06-01",
+              "nameTH": "ชดเชยวันวิสาขบูชา",
+              "nameEN": "Substitution for Visakha Bucha Day"
+            },
+            {
+              "date": "2026-06-03",
+              "nameTH": "วันเฉลิมพระชนมพรรษา สมเด็จพระนางเจ้าสุทิดา พัชรสุธาพิมลลักษณ พระบรมราชินี",
+              "nameEN": "H.M. Queen Suthida's Birthday"
+            },
+            {
+              "date": "2026-07-28",
+              "nameTH": "วันเฉลิมพระชนมพรรษา พระบาทสมเด็จพระเจ้าอยู่หัว",
+              "nameEN": "H.M. King Maha Vajiralongkorn's Birthday"
+            },
+            {
+              "date": "2026-07-29",
+              "nameTH": "วันอาสาฬหบูชา",
+              "nameEN": "Asarnha Bucha Day"
+            },
+            {
+              "date": "2026-07-30",
+              "nameTH": "วันเข้าพรรษา",
+              "nameEN": "Buddhist Lent Day"
+            },
+            {
+              "date": "2026-08-12",
+              "nameTH": "วันคล้ายวันพระราชสมภพ สมเด็จพระนางเจ้าสิริกิติ์ พระบรมราชินีนาถ พระบรมราชชนนีพันปีหลวง และวันแม่แห่งชาติ",
+              "nameEN": "H.M. Queen Sirikit the Queen Mother's Birthday Anniversary and National Mother's Day"
+            },
+            {
+              "date": "2026-10-13",
+              "nameTH": "วันนวมินทรมหาราช",
+              "nameEN": "H.M. King Bhumibol Adulyadej the Great Memorial Day"
+            },
+            {
+              "date": "2026-10-23",
+              "nameTH": "วันปิยมหาราช",
+              "nameEN": "Chulalongkorn Memorial Day"
+            },
+            {
+              "date": "2026-12-07",
+              "nameTH": "ชดเชยวันคล้ายวันพระบรมราชสมภพ พระบาทสมเด็จพระบรมชนกาธิเบศร มหาภูมิพลอดุลยเดชมหาราช บรมนาถบพิตร วันชาติ และวันพ่อแห่งชาติ",
+              "nameEN": "Substitution for H.M. King Bhumibol's Birthday Anniversary, National Day and National Father's Day"
+            },
+            {
+              "date": "2026-12-10",
+              "nameTH": "วันรัฐธรรมนูญ",
+              "nameEN": "Constitution Day"
+            },
+            {
+              "date": "2026-12-16",
+              "nameTH": "วันหยุดเพิ่มเป็นกรณีพิเศษ เนื่องในพระราชพิธีถวายพระเพลิงพระบรมศพ สมเด็จพระนางเจ้าสิริกิติ์ พระบรมราชินีนาถ พระบรมราชชนนีพันปีหลวง",
+              "nameEN": "Special holiday for the Royal Cremation of H.M. Queen Sirikit the Queen Mother"
+            },
+            {
+              "date": "2026-12-31",
+              "nameTH": "วันสิ้นปี",
+              "nameEN": "New Year's Eve"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bot",
+      "years": [
+        {
+          "year": 2026,
+          "source": "https://www.bot.or.th/content/dam/bot/fipcs/documents/FPG/2568/ThaiPDF/25680162.pdf",
+          "holidays": [
+            {
+              "date": "2026-01-01",
+              "nameTH": "วันขึ้นปีใหม่",
+              "nameEN": "New Year's Day"
+            },
+            {
+              "date": "2026-01-02",
+              "nameTH": "วันหยุดทำการเพิ่มเป็นกรณีพิเศษ",
+              "nameEN": "Additional special holiday"
+            },
+            {
+              "date": "2026-03-03",
+              "nameTH": "วันมาฆบูชา",
+              "nameEN": "Makha Bucha Day"
+            },
+            {
+              "date": "2026-04-06",
+              "nameTH": "วันพระบาทสมเด็จพระพุทธยอดฟ้าจุฬาโลกมหาราช และวันที่ระลึกมหาจักรีบรมราชวงศ์",
+              "nameEN": "Chakri Memorial Day"
+            },
+            {
+              "date": "2026-04-13",
+              "nameTH": "วันสงกรานต์",
+              "nameEN": "Songkran Festival"
+            },
+            {
+              "date": "2026-04-14",
+              "nameTH": "วันสงกรานต์",
+              "nameEN": "Songkran Festival"
+            },
+            {
+              "date": "2026-04-15",
+              "nameTH": "วันสงกรานต์",
+              "nameEN": "Songkran Festival"
+            },
+            {
+              "date": "2026-05-01",
+              "nameTH": "วันแรงงานแห่งชาติ",
+              "nameEN": "National Labour Day"
+            },
+            {
+              "date": "2026-05-04",
+              "nameTH": "วันฉัตรมงคล",
+              "nameEN": "Coronation Day"
+            },
+            {
+              "date": "2026-06-01",
+              "nameTH": "ชดเชยวันวิสาขบูชา",
+              "nameEN": "Substitution for Visakha Bucha Day"
+            },
+            {
+              "date": "2026-06-03",
+              "nameTH": "วันเฉลิมพระชนมพรรษา สมเด็จพระนางเจ้าสุทิดา พัชรสุธาพิมลลักษณ พระบรมราชินี",
+              "nameEN": "H.M. Queen Suthida's Birthday"
+            },
+            {
+              "date": "2026-07-28",
+              "nameTH": "วันเฉลิมพระชนมพรรษา พระบาทสมเด็จพระเจ้าอยู่หัว",
+              "nameEN": "H.M. King Maha Vajiralongkorn's Birthday"
+            },
+            {
+              "date": "2026-07-29",
+              "nameTH": "วันอาสาฬหบูชา",
+              "nameEN": "Asarnha Bucha Day"
+            },
+            {
+              "date": "2026-08-12",
+              "nameTH": "วันเฉลิมพระชนมพรรษา สมเด็จพระนางเจ้าสิริกิติ์ พระบรมราชินีนาถ พระบรมราชชนนีพันปีหลวง และวันแม่แห่งชาติ",
+              "nameEN": "H.M. Queen Sirikit the Queen Mother's Birthday and National Mother's Day"
+            },
+            {
+              "date": "2026-10-13",
+              "nameTH": "วันนวมินทรมหาราช",
+              "nameEN": "H.M. King Bhumibol Adulyadej the Great Memorial Day"
+            },
+            {
+              "date": "2026-10-23",
+              "nameTH": "วันปิยมหาราช",
+              "nameEN": "Chulalongkorn Memorial Day"
+            },
+            {
+              "date": "2026-12-07",
+              "nameTH": "ชดเชยวันคล้ายวันพระบรมราชสมภพ พระบาทสมเด็จพระบรมชนกาธิเบศร มหาภูมิพลอดุลยเดชมหาราช บรมนาถบพิตร วันชาติ และวันพ่อแห่งชาติ",
+              "nameEN": "Substitution for H.M. King Bhumibol's Birthday Anniversary, National Day and National Father's Day"
+            },
+            {
+              "date": "2026-12-10",
+              "nameTH": "วันรัฐธรรมนูญ",
+              "nameEN": "Constitution Day"
+            },
+            {
+              "date": "2026-12-16",
+              "nameTH": "วันหยุดเพิ่มเป็นกรณีพิเศษ เนื่องในพระราชพิธีถวายพระเพลิงพระบรมศพ สมเด็จพระนางเจ้าสิริกิติ์ พระบรมราชินีนาถ พระบรมราชชนนีพันปีหลวง",
+              "nameEN": "Special holiday for the Royal Cremation of H.M. Queen Sirikit the Queen Mother"
+            },
+            {
+              "date": "2026-12-31",
+              "nameTH": "วันสิ้นปี",
+              "nameEN": "New Year's Eve"
+            }
+          ]
+        },
+        {
+          "year": 2027,
+          "source": "https://www.bot.or.th/content/dam/bot/fipcs/documents/FPG/2569/ThaiPDF/25690175.pdf",
+          "holidays": [
+            {
+              "date": "2027-01-01",
+              "nameTH": "วันขึ้นปีใหม่",
+              "nameEN": "New Year's Day"
+            },
+            {
+              "date": "2027-02-22",
+              "nameTH": "ชดเชยวันมาฆบูชา",
+              "nameEN": "Substitution for Makha Bucha Day"
+            },
+            {
+              "date": "2027-04-06",
+              "nameTH": "วันพระบาทสมเด็จพระพุทธยอดฟ้าจุฬาโลกมหาราช และวันที่ระลึกมหาจักรีบรมราชวงศ์",
+              "nameEN": "Chakri Memorial Day"
+            },
+            {
+              "date": "2027-04-13",
+              "nameTH": "วันสงกรานต์",
+              "nameEN": "Songkran Festival"
+            },
+            {
+              "date": "2027-04-14",
+              "nameTH": "วันสงกรานต์",
+              "nameEN": "Songkran Festival"
+            },
+            {
+              "date": "2027-04-15",
+              "nameTH": "วันสงกรานต์",
+              "nameEN": "Songkran Festival"
+            },
+            {
+              "date": "2027-05-03",
+              "nameTH": "ชดเชยวันแรงงานแห่งชาติ",
+              "nameEN": "Substitution for National Labour Day"
+            },
+            {
+              "date": "2027-05-04",
+              "nameTH": "วันฉัตรมงคล",
+              "nameEN": "Coronation Day"
+            },
+            {
+              "date": "2027-05-20",
+              "nameTH": "วันวิสาขบูชา",
+              "nameEN": "Visakha Bucha Day"
+            },
+            {
+              "date": "2027-06-03",
+              "nameTH": "วันเฉลิมพระชนมพรรษา สมเด็จพระนางเจ้าสุทิดา พัชรสุธาพิมลลักษณ พระบรมราชินี",
+              "nameEN": "H.M. Queen Suthida's Birthday"
+            },
+            {
+              "date": "2027-07-19",
+              "nameTH": "ชดเชยวันอาสาฬหบูชา",
+              "nameEN": "Substitution for Asarnha Bucha Day"
+            },
+            {
+              "date": "2027-07-28",
+              "nameTH": "วันเฉลิมพระชนมพรรษา พระบาทสมเด็จพระเจ้าอยู่หัว",
+              "nameEN": "H.M. King Maha Vajiralongkorn's Birthday"
+            },
+            {
+              "date": "2027-08-12",
+              "nameTH": "วันคล้ายวันพระราชสมภพ สมเด็จพระนางเจ้าสิริกิติ์ พระบรมราชินีนาถ พระบรมราชชนนีพันปีหลวง และวันแม่แห่งชาติ",
+              "nameEN": "H.M. Queen Sirikit the Queen Mother's Birthday Anniversary and National Mother's Day"
+            },
+            {
+              "date": "2027-10-13",
+              "nameTH": "วันนวมินทรมหาราช",
+              "nameEN": "H.M. King Bhumibol Adulyadej the Great Memorial Day"
+            },
+            {
+              "date": "2027-10-25",
+              "nameTH": "ชดเชยวันปิยมหาราช",
+              "nameEN": "Substitution for Chulalongkorn Memorial Day"
+            },
+            {
+              "date": "2027-12-06",
+              "nameTH": "ชดเชยวันคล้ายวันพระบรมราชสมภพ พระบาทสมเด็จพระบรมชนกาธิเบศร มหาภูมิพลอดุลยเดชมหาราช บรมนาถบพิตร วันชาติ และวันพ่อแห่งชาติ",
+              "nameEN": "Substitution for H.M. King Bhumibol's Birthday Anniversary, National Day and National Father's Day"
+            },
+            {
+              "date": "2027-12-10",
+              "nameTH": "วันรัฐธรรมนูญ",
+              "nameEN": "Constitution Day"
+            },
+            {
+              "date": "2027-12-31",
+              "nameTH": "วันสิ้นปี",
+              "nameEN": "New Year's Eve"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oic",
+      "years": [
+        {
+          "year": 2026,
+          "source": "https://www.oic.or.th/web-upload/1xff0d34e409a13ef56eea54c52a291126/202510/m_news/254/69309/file_download/01dc6633655d39a4f58e4af33276b296.pdf",
+          "holidays": [
+            {
+              "date": "2026-01-01",
+              "nameTH": "วันขึ้นปีใหม่",
+              "nameEN": "New Year's Day"
+            },
+            {
+              "date": "2026-01-02",
+              "nameTH": "วันหยุดทำการเพิ่มเป็นกรณีพิเศษ",
+              "nameEN": "Additional special holiday"
+            },
+            {
+              "date": "2026-03-03",
+              "nameTH": "วันมาฆบูชา",
+              "nameEN": "Makha Bucha Day"
+            },
+            {
+              "date": "2026-04-06",
+              "nameTH": "วันพระบาทสมเด็จพระพุทธยอดฟ้าจุฬาโลกมหาราช และวันที่ระลึกมหาจักรีบรมราชวงศ์",
+              "nameEN": "Chakri Memorial Day"
+            },
+            {
+              "date": "2026-04-13",
+              "nameTH": "วันสงกรานต์",
+              "nameEN": "Songkran Festival"
+            },
+            {
+              "date": "2026-04-14",
+              "nameTH": "วันสงกรานต์",
+              "nameEN": "Songkran Festival"
+            },
+            {
+              "date": "2026-04-15",
+              "nameTH": "วันสงกรานต์",
+              "nameEN": "Songkran Festival"
+            },
+            {
+              "date": "2026-05-01",
+              "nameTH": "วันแรงงานแห่งชาติ",
+              "nameEN": "National Labour Day"
+            },
+            {
+              "date": "2026-05-04",
+              "nameTH": "วันฉัตรมงคล",
+              "nameEN": "Coronation Day"
+            },
+            {
+              "date": "2026-06-01",
+              "nameTH": "ชดเชยวันวิสาขบูชา",
+              "nameEN": "Substitution for Visakha Bucha Day"
+            },
+            {
+              "date": "2026-06-03",
+              "nameTH": "วันเฉลิมพระชนมพรรษา สมเด็จพระนางเจ้าสุทิดา พัชรสุธาพิมลลักษณ พระบรมราชินี",
+              "nameEN": "H.M. Queen Suthida's Birthday"
+            },
+            {
+              "date": "2026-07-28",
+              "nameTH": "วันเฉลิมพระชนมพรรษา พระบาทสมเด็จพระเจ้าอยู่หัว",
+              "nameEN": "H.M. King Maha Vajiralongkorn's Birthday"
+            },
+            {
+              "date": "2026-07-29",
+              "nameTH": "วันอาสาฬหบูชา",
+              "nameEN": "Asarnha Bucha Day"
+            },
+            {
+              "date": "2026-08-12",
+              "nameTH": "วันเฉลิมพระชนมพรรษา สมเด็จพระนางเจ้าสิริกิติ์ พระบรมราชินีนาถ พระบรมราชชนนีพันปีหลวง และวันแม่แห่งชาติ",
+              "nameEN": "H.M. Queen Sirikit the Queen Mother's Birthday and National Mother's Day"
+            },
+            {
+              "date": "2026-10-13",
+              "nameTH": "วันนวมินทรมหาราช",
+              "nameEN": "H.M. King Bhumibol Adulyadej the Great Memorial Day"
+            },
+            {
+              "date": "2026-10-23",
+              "nameTH": "วันปิยมหาราช",
+              "nameEN": "Chulalongkorn Memorial Day"
+            },
+            {
+              "date": "2026-12-07",
+              "nameTH": "ชดเชยวันคล้ายวันพระบรมราชสมภพ พระบาทสมเด็จพระบรมชนกาธิเบศร มหาภูมิพลอดุลยเดชมหาราช บรมนาถบพิตร วันชาติ และวันพ่อแห่งชาติ",
+              "nameEN": "Substitution for H.M. King Bhumibol's Birthday Anniversary, National Day and National Father's Day"
+            },
+            {
+              "date": "2026-12-10",
+              "nameTH": "วันรัฐธรรมนูญ",
+              "nameEN": "Constitution Day"
+            },
+            {
+              "date": "2026-12-16",
+              "nameTH": "วันหยุดเพิ่มเป็นกรณีพิเศษ เนื่องในพระราชพิธีถวายพระเพลิงพระบรมศพ สมเด็จพระนางเจ้าสิริกิติ์ พระบรมราชินีนาถ พระบรมราชชนนีพันปีหลวง",
+              "nameEN": "Special holiday for the Royal Cremation of H.M. Queen Sirikit the Queen Mother"
+            },
+            {
+              "date": "2026-12-31",
+              "nameTH": "วันสิ้นปี",
+              "nameEN": "New Year's Eve"
+            }
+          ]
+        },
+        {
+          "year": 2027,
+          "source": "https://www.oic.or.th/web-upload/1xff0d34e409a13ef56eea54c52a291126/202609/m_news/254/69656/file_download/c164ae41213930c206851a817e45a836.pdf",
+          "holidays": [
+            {
+              "date": "2027-01-01",
+              "nameTH": "วันขึ้นปีใหม่",
+              "nameEN": "New Year's Day"
+            },
+            {
+              "date": "2027-02-22",
+              "nameTH": "ชดเชยวันมาฆบูชา",
+              "nameEN": "Substitution for Makha Bucha Day"
+            },
+            {
+              "date": "2027-04-06",
+              "nameTH": "วันพระบาทสมเด็จพระพุทธยอดฟ้าจุฬาโลกมหาราช และวันที่ระลึกมหาจักรีบรมราชวงศ์",
+              "nameEN": "Chakri Memorial Day"
+            },
+            {
+              "date": "2027-04-13",
+              "nameTH": "วันสงกรานต์",
+              "nameEN": "Songkran Festival"
+            },
+            {
+              "date": "2027-04-14",
+              "nameTH": "วันสงกรานต์",
+              "nameEN": "Songkran Festival"
+            },
+            {
+              "date": "2027-04-15",
+              "nameTH": "วันสงกรานต์",
+              "nameEN": "Songkran Festival"
+            },
+            {
+              "date": "2027-05-03",
+              "nameTH": "ชดเชยวันแรงงานแห่งชาติ",
+              "nameEN": "Substitution for National Labour Day"
+            },
+            {
+              "date": "2027-05-04",
+              "nameTH": "วันฉัตรมงคล",
+              "nameEN": "Coronation Day"
+            },
+            {
+              "date": "2027-05-20",
+              "nameTH": "วันวิสาขบูชา",
+              "nameEN": "Visakha Bucha Day"
+            },
+            {
+              "date": "2027-06-03",
+              "nameTH": "วันเฉลิมพระชนมพรรษา สมเด็จพระนางเจ้าสุทิดา พัชรสุธาพิมลลักษณ พระบรมราชินี",
+              "nameEN": "H.M. Queen Suthida's Birthday"
+            },
+            {
+              "date": "2027-07-19",
+              "nameTH": "ชดเชยวันอาสาฬหบูชา",
+              "nameEN": "Substitution for Asarnha Bucha Day"
+            },
+            {
+              "date": "2027-07-28",
+              "nameTH": "วันเฉลิมพระชนมพรรษา พระบาทสมเด็จพระเจ้าอยู่หัว",
+              "nameEN": "H.M. King Maha Vajiralongkorn's Birthday"
+            },
+            {
+              "date": "2027-08-12",
+              "nameTH": "วันคล้ายวันพระราชสมภพ สมเด็จพระนางเจ้าสิริกิติ์ พระบรมราชินีนาถ พระบรมราชชนนีพันปีหลวง และวันแม่แห่งชาติ",
+              "nameEN": "H.M. Queen Sirikit the Queen Mother's Birthday Anniversary and National Mother's Day"
+            },
+            {
+              "date": "2027-10-13",
+              "nameTH": "วันนวมินทรมหาราช",
+              "nameEN": "H.M. King Bhumibol Adulyadej the Great Memorial Day"
+            },
+            {
+              "date": "2027-10-25",
+              "nameTH": "ชดเชยวันปิยมหาราช",
+              "nameEN": "Substitution for Chulalongkorn Memorial Day"
+            },
+            {
+              "date": "2027-12-06",
+              "nameTH": "ชดเชยวันคล้ายวันพระบรมราชสมภพ พระบาทสมเด็จพระบรมชนกาธิเบศร มหาภูมิพลอดุลยเดชมหาราช บรมนาถบพิตร วันชาติ และวันพ่อแห่งชาติ",
+              "nameEN": "Substitution for H.M. King Bhumibol's Birthday Anniversary, National Day and National Father's Day"
+            },
+            {
+              "date": "2027-12-10",
+              "nameTH": "วันรัฐธรรมนูญ",
+              "nameEN": "Constitution Day"
+            },
+            {
+              "date": "2027-12-31",
+              "nameTH": "วันสิ้นปี",
+              "nameEN": "New Year's Eve"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
