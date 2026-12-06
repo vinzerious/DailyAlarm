@@ -1,0 +1,5 @@
+.build/
+DailyAlarmCore/.build/
+DailyAlarm.xcodeproj/
+.DS_Store
+xcuserdata/

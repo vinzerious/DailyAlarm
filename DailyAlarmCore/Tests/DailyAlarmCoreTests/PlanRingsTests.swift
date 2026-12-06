@@ -1,0 +1,87 @@
+import Foundation
+import Testing
+import DailyAlarmCore
+
+/// Fixed Bangkok calendar so tests do not depend on the machine's time zone.
+let bangkok: Calendar = {
+    var cal = Calendar(identifier: .gregorian)
+    cal.timeZone = TimeZone(identifier: "Asia/Bangkok")!
+    return cal
+}()
+
+func at(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 0, _ min: Int = 0) -> Date {
+    bangkok.date(from: DateComponents(year: y, month: m, day: d, hour: h, minute: min))!
+}
+
+func alarm(
+    _ hour: Int = 7, _ minute: Int = 0,
+    on days: Set<Weekday> = Weekday.workdays,
+    calendar: HolidayCalendarID = .thaiGovernment,
+    enabled: Bool = true
+) -> Alarm {
+    Alarm(id: UUID(), hour: hour, minute: minute, repeatDays: days, label: nil,
+          calendarID: calendar, isEnabled: enabled)
+}
+
+func calendarWith(_ id: HolidayCalendarID, _ holidays: [(LocalDate, String)], years: [Int] = [2026, 2027]) -> HolidayCalendar {
+    HolidayCalendar(id: id, years: years.map { year in
+        HolidayYear(
+            year: year,
+            source: URL(string: "https://example.org/\(year)")!,
+            holidays: holidays.filter { $0.0.year == year }
+                .map { Holiday(date: $0.0, nameTH: $0.1, nameEN: $0.1) }
+        )
+    })
+}
+
+func government(_ holidays: [(LocalDate, String)], years: [Int] = [2026, 2027]) -> HolidayCalendar {
+    calendarWith(.thaiGovernment, holidays, years: years)
+}
+
+@Suite("planRings")
+struct PlanRingsTests {
+    @Test("rings only on Repeat Days within the window")
+    func repeatDaysOnly() {
+        // Mon 2026-12-07 00:00, window of 7 days → Mon..Sun.
+        let rings = planRings(
+            alarms: [alarm(7, 0, on: [.monday, .wednesday])],
+            calendars: [government([])],
+            now: at(2026, 12, 7),
+            calendar: bangkok,
+            windowDays: 7
+        )
+        #expect(rings.map(\.localDate) == [LocalDate(2026, 12, 7), LocalDate(2026, 12, 9)])
+        #expect(rings.map(\.date) == [at(2026, 12, 7, 7), at(2026, 12, 9, 7)])
+        #expect(rings.allSatisfy { $0.decision == .ring })
+    }
+
+    @Test("Skips an Occurrence on a Holiday in the Alarm's Holiday Calendar")
+    func skipsHoliday() {
+        // Thu 2026-12-10 is Constitution Day.
+        let constitution = Holiday(date: LocalDate(2026, 12, 10), nameTH: "วันรัฐธรรมนูญ", nameEN: "Constitution Day")
+        let cal = HolidayCalendar(id: .thaiGovernment, years: [
+            HolidayYear(year: 2026, source: URL(string: "https://example.org")!, holidays: [constitution]),
+        ])
+        let rings = planRings(
+            alarms: [alarm(7, 0, on: [.wednesday, .thursday, .friday])],
+            calendars: [cal],
+            now: at(2026, 12, 7),
+            calendar: bangkok,
+            windowDays: 7
+        )
+        #expect(rings.map(\.decision) == [.ring, .skipHoliday(constitution), .ring])
+    }
+
+    @Test("Excludes Occurrences already past and disabled Alarms; window ends after windowDays")
+    func windowBounds() {
+        // Mon 2026-12-07 08:00: today's 07:00 has passed; window ends Mon 12-14 08:00.
+        let rings = planRings(
+            alarms: [alarm(7, 0, on: [.monday]), alarm(9, 0, on: [.monday], enabled: false)],
+            calendars: [government([])],
+            now: at(2026, 12, 7, 8),
+            calendar: bangkok,
+            windowDays: 7
+        )
+        #expect(rings.map(\.date) == [at(2026, 12, 14, 7)])
+    }
+}

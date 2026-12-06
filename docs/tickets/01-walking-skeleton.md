@@ -9,7 +9,7 @@ Effort: high
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] XcodeGen `project.yml` generates an iOS 26 app target that depends on the local `DailyAlarmCore` package; builds with `DEVELOPER_DIR=/Applications/Xcode-beta.app`
 - [ ] `DailyAlarmCore` exposes `Alarm`, `LocalDate`, `Weekday`, `Holiday`, `HolidayCalendar`, `HolidayCalendarID`, `PlannedRing`, `planRings(...)`

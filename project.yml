@@ -1,0 +1,26 @@
+name: DailyAlarm
+options:
+  deploymentTarget:
+    iOS: "26.0"
+packages:
+  DailyAlarmCore:
+    path: DailyAlarmCore
+targets:
+  DailyAlarm:
+    type: application
+    platform: iOS
+    sources:
+      - DailyAlarm
+    dependencies:
+      - package: DailyAlarmCore
+    info:
+      path: DailyAlarm/Info.plist
+      properties:
+        CFBundleDisplayName: DailyAlarm
+        UILaunchScreen: {}
+        NSAlarmKitUsageDescription: DailyAlarm schedules your alarms so they ring on work days and stay quiet on holidays.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.DailyAlarm
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "1"
