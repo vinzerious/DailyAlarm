@@ -72,6 +72,23 @@ struct PlanRingsTests {
         #expect(rings.map(\.decision) == [.ring, .skipHoliday(constitution), .ring])
     }
 
+    @Test("Holiday Calendar choice matters: a Government-only Holiday Skips Government Alarms, BOT Alarms ring")
+    func calendarChoice() {
+        // Mon 2027-05-10: hypothetical Royal Ploughing Day, Government-only.
+        let ploughing = (LocalDate(2027, 5, 10), "Royal Ploughing Day")
+        let gov = alarm(7, 0, on: [.monday])
+        let bot = alarm(7, 0, on: [.monday], calendar: .bot)
+        let rings = planRings(
+            alarms: [gov, bot],
+            calendars: [government([ploughing]), calendarWith(.bot, [])],
+            now: at(2027, 5, 10),
+            calendar: bangkok,
+            windowDays: 1
+        )
+        #expect(rings.first { $0.alarmID == gov.id }?.decision.rings == false)
+        #expect(rings.first { $0.alarmID == bot.id }?.decision.rings == true)
+    }
+
     @Test("Excludes Occurrences already past and disabled Alarms; window ends after windowDays")
     func windowBounds() {
         // Mon 2026-12-07 08:00: today's 07:00 has passed; window ends Mon 12-14 08:00.

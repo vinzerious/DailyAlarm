@@ -12,6 +12,7 @@ struct AlarmEditorView: View {
     @State private var time: Date
     @State private var repeatDays: Set<Weekday>
     @State private var label: String
+    @State private var calendarID: HolidayCalendarID
 
     init(record: AlarmRecord?) {
         self.record = record
@@ -20,6 +21,7 @@ struct AlarmEditorView: View {
         _time = State(initialValue: Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: .now) ?? .now)
         _repeatDays = State(initialValue: record?.repeatDays ?? Weekday.workdays)
         _label = State(initialValue: record?.label ?? "")
+        _calendarID = State(initialValue: record?.calendarID ?? .thaiGovernment)
     }
 
     var body: some View {
@@ -37,6 +39,16 @@ struct AlarmEditorView: View {
                             set: { on in if on { repeatDays.insert(day) } else { repeatDays.remove(day) } }
                         ))
                     }
+                }
+
+                Section {
+                    Picker("Skip holidays of", selection: $calendarID) {
+                        ForEach(HolidayCalendarID.allCases, id: \.self) { id in
+                            Text(id.displayName).tag(id)
+                        }
+                    }
+                } footer: {
+                    Text("The alarm stays silent on this calendar's holidays.")
                 }
 
                 Section {
@@ -67,6 +79,7 @@ struct AlarmEditorView: View {
         target.hour = parts.hour ?? 7
         target.minute = parts.minute ?? 0
         target.repeatDays = repeatDays
+        target.calendarID = calendarID
         target.label = label.trimmingCharacters(in: .whitespaces)
         if record == nil { context.insert(target) }
         dismiss()

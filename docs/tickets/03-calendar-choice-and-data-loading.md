@@ -9,7 +9,7 @@ Effort: high
 
 **Blocked by:** 01, 02
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] `decodeHolidayData` enforces every validation rule in the spec; any failure rejects the whole file
 - [ ] Tests: valid file; one test per validation failure; bundled JSON decodes and covers 2026–2027 for all three calendars

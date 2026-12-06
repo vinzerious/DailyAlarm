@@ -5,6 +5,7 @@ import SwiftUI
 struct AlarmListView: View {
     @Environment(\.modelContext) private var context
     @Environment(RingScheduler.self) private var scheduler
+    @Environment(HolidayStore.self) private var holidays
     @Query(sort: [SortDescriptor(\AlarmRecord.hour), SortDescriptor(\AlarmRecord.minute)])
     private var records: [AlarmRecord]
 
@@ -39,11 +40,16 @@ struct AlarmListView: View {
             .sheet(isPresented: $isAdding) { AlarmEditorView(record: nil) }
             .sheet(item: $editing) { AlarmEditorView(record: $0) }
         }
-        // Re-plan on launch and whenever any Alarm changes.
-        .task(id: records.map(\.core)) {
-            scheduler.replan(records.map(\.core))
+        // Re-plan on launch and whenever any Alarm or the holiday data changes.
+        .task(id: PlanInput(alarms: records.map(\.core), calendars: holidays.calendars)) {
+            scheduler.replan(records.map(\.core), calendars: holidays.calendars)
         }
     }
+}
+
+private struct PlanInput: Equatable {
+    let alarms: [DailyAlarmCore.Alarm]
+    let calendars: [HolidayCalendar]
 }
 
 private struct AlarmRow: View {
@@ -54,7 +60,8 @@ private struct AlarmRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(String(format: "%02d:%02d", record.hour, record.minute))
                     .font(.largeTitle.monospacedDigit())
-                Text([record.label, repeatSummary(record.repeatDays)].compactMap { $0 }.joined(separator: " · "))
+                Text([record.label, repeatSummary(record.repeatDays), String(localized: record.calendarID.displayName)]
+                    .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }

@@ -16,7 +16,7 @@ final class RingScheduler {
     private var pending: Task<Void, Never>?
 
     /// Re-plans the rolling window. Calls are serialized so cancel/schedule passes never interleave.
-    func replan(_ alarms: [DailyAlarmCore.Alarm], calendars: [HolidayCalendar] = SampleHolidays.calendars) {
+    func replan(_ alarms: [DailyAlarmCore.Alarm], calendars: [HolidayCalendar]) {
         let plan = planRings(alarms: alarms, calendars: calendars, now: .now, calendar: .current)
         let labels = Dictionary(uniqueKeysWithValues: alarms.map { ($0.id, $0.label) })
         let previous = pending
