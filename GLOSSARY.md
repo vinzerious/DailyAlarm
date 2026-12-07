@@ -40,6 +40,10 @@ _Avoid_: Leave, skip-once, vacation
 An Alarm with no Repeat Days; it rings once at its next Occurrence and ignores Holidays.
 _Avoid_: Single alarm, non-repeating alarm
 
+**Snooze**:
+Delaying a ringing Alarm so the same ring comes back 9 minutes later. It acts on a ring that is already sounding, never on a future Occurrence (that is a Skip or a Day Off).
+_Avoid_: Delay, postpone
+
 **Uncovered Date**:
 A date for which the Alarm's Holiday Calendar has no published data; Alarms ring normally on it.
 _Avoid_: Missing year, unknown date
