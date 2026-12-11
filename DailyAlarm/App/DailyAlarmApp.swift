@@ -8,6 +8,7 @@ struct DailyAlarmApp: App {
 
     @State private var scheduler = RingScheduler.shared
     @State private var holidays = HolidayStore()
+    @State private var bedtime = BedtimeNotifications()
     @Environment(\.scenePhase) private var scenePhase
     private let container: ModelContainer
 
@@ -24,6 +25,7 @@ struct DailyAlarmApp: App {
             AlarmListView()
                 .environment(scheduler)
                 .environment(holidays)
+                .environment(bedtime)
         }
         .modelContainer(container)
         .onChange(of: scenePhase) { _, phase in
@@ -40,7 +42,11 @@ struct DailyAlarmApp: App {
     private func refreshInBackground() async {
         await holidays.refresh()
         let records = (try? container.mainContext.fetch(FetchDescriptor<AlarmRecord>())) ?? []
-        await scheduler.replan(records.retiringSpentOneTimes(), calendars: holidays.calendars).value
+        let alarms = records.retiringSpentOneTimes()
+        let alarmPass = scheduler.replan(alarms, calendars: holidays.calendars)
+        let bedtimePass = bedtime.update(alarms: alarms, calendars: holidays.calendars)
+        await alarmPass.value
+        await bedtimePass.value
         try? container.mainContext.save()
     }
 

@@ -197,6 +197,7 @@ button { cursor: pointer; }
   background: var(--surface-2);
   font-size: 0.9rem;
 }
+.notice.bedtime-notice { margin: 12px 16px 0; }
 .notice.warn { background: var(--warn-bg); color: var(--warn-text); }
 .notice.snooze {
   display: flex;

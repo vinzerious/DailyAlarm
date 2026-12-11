@@ -15,6 +15,7 @@ import {
   rings,
   weekdayExceptions,
 } from "./core/domain";
+import { bedtimeReminder, SLEEP_LENGTHS } from "./core/bedtime";
 import { mergeHolidayData } from "./core/holidayData";
 import { pinOneTime, planRings } from "./core/plan";
 import { type DueRing, type RingState, acknowledge, dueRings, forgetAlarm, resetAlarm } from "./core/ringer";
@@ -66,6 +67,47 @@ export function App() {
     notificationsSupported() ? Notification.permission : "denied",
   );
   const [keepAwake, setKeepAwake] = useState(store.loadKeepAwake);
+  const [bedtime, setBedtime] = useState(store.loadBedtime);
+  const [bedtimeNotice, setBedtimeNotice] = useState<string>();
+  const minute = Math.floor(now.getTime() / 60_000);
+  const bedtimePlan = useMemo(
+    () => bedtime.enabled ? planRings(alarms, calendars, now) : [],
+    [bedtime.enabled, alarms, calendars, minute],
+  );
+  const bedtimeRing = bedtimePlan.find((item) => rings(item.decision));
+  const bedtimeRingTime = bedtimeRing?.date.getTime();
+  const bedtimeRingID = bedtimeRing?.alarmID;
+  const bedtimeLabel = alarms.find((alarm) => alarm.id === bedtimeRingID)?.label;
+  const plannedBedtime = useRef(bedtimePlan);
+  plannedBedtime.current = bedtimePlan;
+
+  useEffect(() => store.saveBedtime(bedtime), [bedtime]);
+  useEffect(() => {
+    setBedtimeNotice(undefined);
+    if (!bedtime.enabled) return;
+
+    const currentTime = new Date();
+    // The selected ring and label are captured by the timer; edits re-arm it only
+    // when an input that affects this reminder changes.
+    const reminder = bedtimeReminder(plannedBedtime.current, alarms, bedtime.sleepMinutes, currentTime);
+    if (!reminder) return;
+    const text = t.bedtimeNotice(formatClock(reminder.ring.date), reminder.label);
+    let timeout: number | undefined;
+    const tick = () => {
+      const remaining = reminder.date.getTime() - Date.now();
+      if (remaining > 0) {
+        timeout = window.setTimeout(tick, Math.min(remaining, 2_147_483_647));
+      } else if (Date.now() < reminder.ring.date.getTime()) {
+        const currentRing = plannedBedtime.current.find((item) => rings(item.decision));
+        if (currentRing?.alarmID !== reminder.ring.alarmID ||
+            currentRing.date.getTime() !== reminder.ring.date.getTime()) return;
+        setBedtimeNotice(text);
+        void notify(text, "", `bedtime-${reminder.ring.alarmID}-${reminder.ring.date.getTime()}`);
+      }
+    };
+    tick();
+    return () => window.clearTimeout(timeout);
+  }, [bedtime.enabled, bedtime.sleepMinutes, bedtimeRingID, bedtimeRingTime, bedtimeLabel]);
 
   // Persist on every change.
   useEffect(() => store.saveAlarms(alarms), [alarms]);
@@ -185,6 +227,7 @@ export function App() {
 
   return (
     <div class="app">
+      {bedtimeNotice && <p class="notice bedtime-notice" role="status">{bedtimeNotice}</p>}
       {screen.kind === "list" && (
         <AlarmList
           alarms={alarms}
@@ -238,6 +281,8 @@ export function App() {
           now={now}
           onBack={() => setScreen({ kind: "list" })}
           onCheckUpdates={checkHolidayUpdates}
+          bedtime={bedtime}
+          onBedtimeChange={setBedtime}
         />
       )}
       {ringing && (
@@ -627,6 +672,8 @@ function Holidays(props: {
   now: Date;
   onBack: () => void;
   onCheckUpdates: () => Promise<UpdateResult>;
+  bedtime: ReturnType<typeof store.loadBedtime>;
+  onBedtimeChange: (bedtime: ReturnType<typeof store.loadBedtime>) => void;
 }) {
   const thisYear = props.now.getFullYear();
   const [calendarID, setCalendarID] = useState<HolidayCalendarID>(props.initialCalendar);
@@ -651,6 +698,29 @@ function Holidays(props: {
         <h1>{t.holidays}</h1>
       </header>
       <main class="form">
+        <section class="field" aria-label={t.bedtimeReminder}>
+          <label class="row-toggle">
+            <span>{t.bedtimeReminder}</span>
+            <Switch
+              label={t.bedtimeReminder}
+              checked={props.bedtime.enabled}
+              onChange={(enabled) => props.onBedtimeChange({ ...props.bedtime, enabled })}
+            />
+          </label>
+          {props.bedtime.enabled && (
+            <label class="field">
+              <span>{t.sleepLength}</span>
+              <select value={props.bedtime.sleepMinutes}
+                onChange={(e) => props.onBedtimeChange({ ...props.bedtime, sleepMinutes: Number(e.currentTarget.value) })}
+              >
+                {SLEEP_LENGTHS.map((minutes) => (
+                  <option key={minutes} value={minutes}>{t.sleepHours(minutes / 60)}</option>
+                ))}
+              </select>
+            </label>
+          )}
+        </section>
+
         <fieldset class="field">
           <legend>{t.holidayCalendar}</legend>
           {HOLIDAY_CALENDAR_IDS.map((id: HolidayCalendarID) => (

@@ -267,6 +267,16 @@
         }
       }
     },
+    "Settings" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การตั้งค่า"
+          }
+        }
+      }
+    },
     "Silent" : {
       "localizations" : {
         "th" : {
@@ -283,6 +293,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "งดปลุกในวันหยุดของ"
+          }
+        }
+      }
+    },
+    "Sleep length" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ระยะเวลานอน"
           }
         }
       }
@@ -353,6 +373,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "เวลา"
+          }
+        }
+      }
+    },
+    "Bedtime reminder" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เตือนเวลาเข้านอน"
+          }
+        }
+      }
+    },
+    "Bedtime notifications are off in Settings." : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การแจ้งเตือนเวลาเข้านอนถูกปิดในการตั้งค่า"
+          }
+        }
+      }
+    },
+    "Time for bed — next alarm %@" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ถึงเวลาเข้านอน — ปลุกครั้งถัดไป %@"
+          }
+        }
+      }
+    },
+    "Time for bed — next alarm %@ (%@)" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ถึงเวลาเข้านอน — ปลุกครั้งถัดไป %@ (%@)"
           }
         }
       }
