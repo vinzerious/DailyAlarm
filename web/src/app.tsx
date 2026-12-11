@@ -15,6 +15,7 @@ import {
   rings,
   weekdayExceptions,
 } from "./core/domain";
+import { dismissalSum, solvesSum } from "./core/dismissalSum";
 import { mergeHolidayData } from "./core/holidayData";
 import { pinOneTime, planRings } from "./core/plan";
 import { type DueRing, type RingState, acknowledge, dueRings, forgetAlarm, resetAlarm } from "./core/ringer";
@@ -29,7 +30,7 @@ import {
   unlockAudio,
   wakeLockSupported,
 } from "./alerts";
-import { formatClock, formatDay, formatTime, formatYear, holidayName, t, weekdayName } from "./i18n";
+import { dismissalText, formatClock, formatDay, formatTime, formatYear, holidayName, t, weekdayName } from "./i18n";
 import * as store from "./store";
 
 /** Remote holiday updates are checked at most this often. */
@@ -242,6 +243,8 @@ export function App() {
       )}
       {ringing && (
         <RingView
+          key={ringKey}
+          requiresMath={ringingAlarm?.requiresMathDismissal === true}
           time={formatClock(ringing.date)}
           label={ringingAlarm?.label || t.alarm}
           onStop={() => acknowledgeRing("stop")}
@@ -498,6 +501,15 @@ function AlarmEditor(props: {
           </div>
         )}
 
+        <label class="row-toggle">
+          <span>{dismissalText("mathDismissal")}</span>
+          <Switch
+            label={dismissalText("mathDismissal")}
+            checked={draft.requiresMathDismissal === true}
+            onChange={(on) => setDraft((alarm) => ({ ...alarm, requiresMathDismissal: on }))}
+          />
+        </label>
+
         <label class="field">
           <span>{t.label}</span>
           <input
@@ -700,9 +712,30 @@ function Holidays(props: {
   );
 }
 
-function RingView(props: { time: string; label: string; onStop: () => void; onSnooze: () => void }) {
+function RingView(props: { time: string; label: string; requiresMath: boolean; onStop: () => void; onSnooze: () => void }) {
   const stopRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => stopRef.current?.focus(), []);
+  const answerRef = useRef<HTMLInputElement>(null);
+  const [sum, setSum] = useState(() => props.requiresMath ? dismissalSum() : undefined);
+  const [answer, setAnswer] = useState("");
+  const [incorrect, setIncorrect] = useState(false);
+
+  useEffect(() => {
+    if (sum) answerRef.current?.focus();
+    else stopRef.current?.focus();
+  }, []);
+
+  function submitAnswer() {
+    if (!sum || answer === "") return;
+    if (solvesSum(sum, answer)) {
+      props.onStop();
+      return;
+    }
+
+    setSum(dismissalSum(Math.random, sum));
+    setAnswer("");
+    setIncorrect(true);
+    answerRef.current?.focus();
+  }
   return (
     <div class="ring-screen" role="alertdialog" aria-modal="true" aria-labelledby="ring-label">
       <div class="ring-pulse" aria-hidden="true" />
@@ -710,7 +743,17 @@ function RingView(props: { time: string; label: string; onStop: () => void; onSn
       <p class="ring-label" id="ring-label">{props.label}</p>
       <div class="ring-actions">
         <button class="ring-snooze" onClick={props.onSnooze}>{t.snooze}</button>
-        <button class="ring-stop" ref={stopRef} onClick={props.onStop}>{t.stop}</button>
+        {sum ? (
+          <form class="ring-math" onSubmit={(event) => { event.preventDefault(); submitAnswer(); }}>
+            <label>
+              <span>{dismissalText("mathDismissal")} · {sum.left} + {sum.right}</span>
+              <input ref={answerRef} inputMode="numeric" pattern="[0-9]+" aria-label={dismissalText("answer")}
+                value={answer} onInput={(event) => setAnswer(event.currentTarget.value)} />
+            </label>
+            {incorrect && <p role="status">{dismissalText("incorrectSum")}</p>}
+            <button type="submit" class="ring-stop" disabled={!answer}>{dismissalText("submitAnswer")}</button>
+          </form>
+        ) : <button class="ring-stop" ref={stopRef} onClick={props.onStop}>{t.stop}</button>}
       </div>
     </div>
   );

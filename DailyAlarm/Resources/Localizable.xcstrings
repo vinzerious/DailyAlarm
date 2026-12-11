@@ -1,6 +1,11 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Open to dismiss" : { "localizations" : { "th" : { "stringUnit" : { "state" : "translated", "value" : "เปิดแอปเพื่อหยุด" } } } },
+    "Solve a sum to stop" : { "localizations" : { "th" : { "stringUnit" : { "state" : "translated", "value" : "แก้โจทย์บวกเพื่อหยุดปลุก" } } } },
+    "Answer" : { "localizations" : { "th" : { "stringUnit" : { "state" : "translated", "value" : "คำตอบ" } } } },
+    "Submit" : { "localizations" : { "th" : { "stringUnit" : { "state" : "translated", "value" : "ส่งคำตอบ" } } } },
+    "Try another sum." : { "localizations" : { "th" : { "stringUnit" : { "state" : "translated", "value" : "ลองโจทย์ใหม่" } } } },
     "%@ holidays for %@ are not available yet. Alarms ring normally on those days." : {
       "localizations" : {
         "en" : {

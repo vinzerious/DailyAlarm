@@ -47,6 +47,7 @@ export interface Alarm extends AlarmTime {
   daysOff: LocalDate[];
   /** For a One-time Alarm: the date it rings on, pinned when saved. */
   oneTimeDate?: LocalDate;
+  requiresMathDismissal?: boolean;
   weekdayTimes?: Partial<Record<Weekday, AlarmTime>>;
 }
 

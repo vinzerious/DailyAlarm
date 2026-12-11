@@ -29,6 +29,7 @@ final class AlarmRecord {
     /// One-time Alarm's pinned date as `yyyy-MM-dd`.
     var oneTimeDateValue: String?
     var weekdayTimesData: Data?
+    var requiresMathDismissal: Bool?
 
     init(hour: Int = 7, minute: Int = 0, repeatDays: Set<Weekday> = Weekday.workdays) {
         self.id = UUID()
@@ -82,7 +83,7 @@ final class AlarmRecord {
             calendarID: calendarID, isEnabled: isEnabled,
             overrides: overrides, daysOff: daysOff,
             oneTimeDate: oneTimeDateValue.flatMap(LocalDate.init(iso:)),
-            weekdayTimes: weekdayTimes
+            weekdayTimes: weekdayTimes, requiresMathDismissal: requiresMathDismissal
         )
     }
 

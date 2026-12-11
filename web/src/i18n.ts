@@ -123,6 +123,15 @@ const th: typeof en = {
 
 export const t = lang === "th" ? th : en;
 
+const dismissalStrings = {
+  mathDismissal: { en: "Solve a sum to stop", th: "แก้โจทย์บวกเพื่อหยุดปลุก" },
+  answer: { en: "Answer", th: "คำตอบ" },
+  submitAnswer: { en: "Submit", th: "ส่งคำตอบ" },
+  incorrectSum: { en: "Try another sum.", th: "ลองโจทย์ใหม่" },
+};
+
+export const dismissalText = (key: keyof typeof dismissalStrings) => dismissalStrings[key][lang];
+
 export const holidayName = (h: Holiday) => (lang === "th" ? h.nameTH : h.nameEN);
 
 const locale = lang === "th" ? "th-TH" : "en-GB";
