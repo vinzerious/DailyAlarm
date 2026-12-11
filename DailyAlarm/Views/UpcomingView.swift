@@ -63,6 +63,9 @@ private struct OccurrenceRow: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Toggle("Ring anyway", isOn: membership(\.overrides))
+                if ring.decision == .skipDayOff {
+                    Toggle("Day Off", isOn: membership(\.daysOff))
+                }
             } else {
                 Toggle("Day Off", isOn: membership(\.daysOff))
             }

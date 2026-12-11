@@ -158,6 +158,14 @@ button { cursor: pointer; }
   padding: 14px 14px 6px;
 }
 
+.skip-next {
+  white-space: nowrap;
+}
+.skip-next:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
 .switch {
   appearance: none;
   position: relative;

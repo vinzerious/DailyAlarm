@@ -215,3 +215,32 @@ struct PlanRingsTests {
         #expect(rings.map(\.date) == [at(2026, 12, 14, 7)])
     }
 }
+
+@Test func nextRingingOccurrenceHonorsHolidaysOverridesAndDaysOff() {
+    let now = at(2026, 12, 7)
+    let monday = LocalDate(2026, 12, 7)
+    let tuesday = LocalDate(2026, 12, 8)
+    let calendars = [government([(monday, "Holiday")])]
+    var repeating = alarm()
+
+    #expect(nextRingingOccurrence(for: repeating, calendars: [government([])], now: now, calendar: bangkok)?.localDate == monday)
+    #expect(nextRingingOccurrence(for: repeating, calendars: calendars, now: now, calendar: bangkok)?.localDate == tuesday)
+    repeating.overrides.insert(monday)
+    #expect(nextRingingOccurrence(for: repeating, calendars: calendars, now: now, calendar: bangkok)?.localDate == monday)
+    repeating.daysOff.insert(monday)
+    #expect(nextRingingOccurrence(for: repeating, calendars: calendars, now: now, calendar: bangkok)?.localDate == tuesday)
+}
+
+@Test func nextRingingOccurrenceUsesOneTimeDateAndReturnsNilForAnEmptyWindow() {
+    let now = at(2026, 12, 7)
+    let monday = LocalDate(2026, 12, 7)
+    let calendars = [government([(monday, "Holiday")])]
+    let once = alarm(on: []).pinningOneTime(now: now, calendar: bangkok)
+
+    #expect(nextRingingOccurrence(for: once, calendars: calendars, now: now, calendar: bangkok)?.localDate == monday)
+    #expect(nextRingingOccurrence(for: once, calendars: calendars, now: at(2026, 12, 7, 7), calendar: bangkok) == nil)
+
+    var repeating = alarm(on: [.monday])
+    repeating.daysOff = Set([7, 14, 21, 28].map { LocalDate(2026, 12, $0) } + [LocalDate(2027, 1, 4)])
+    #expect(nextRingingOccurrence(for: repeating, calendars: calendars, now: now, calendar: bangkok) == nil)
+}

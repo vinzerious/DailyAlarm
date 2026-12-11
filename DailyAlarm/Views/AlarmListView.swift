@@ -38,11 +38,18 @@ struct AlarmListView: View {
                     .foregroundStyle(.orange)
                 }
                 ForEach(records) { record in
+                    let next = nextRingingOccurrence(
+                        for: record.core, calendars: holidays.calendars, now: .now, calendar: .current
+                    )
                     NavigationLink(value: record) {
-                        AlarmRow(record: record)
+                        AlarmRow(record: record, next: next)
                     }
                     .swipeActions(edge: .leading) {
                         Button("Edit") { editing = record }
+                        skipNextAction(for: record, next: next)
+                    }
+                    .contextMenu {
+                        skipNextAction(for: record, next: next)
                     }
                 }
                 .onDelete { offsets in
@@ -89,6 +96,21 @@ struct AlarmListView: View {
         }
     }
 
+    @ViewBuilder
+    private func skipNextAction(for record: AlarmRecord, next: PlannedRing?) -> some View {
+        if record.isEnabled && !record.core.isOneTime {
+            Button("Skip next", systemImage: "bell.slash") {
+                guard let next,
+                      nextRingingOccurrence(
+                          for: record.core, calendars: holidays.calendars, now: .now, calendar: .current
+                      )?.localDate == next.localDate
+                else { return }
+                record.daysOff.insert(next.localDate)
+            }
+            .disabled(next == nil)
+        }
+    }
+
     private func replan() {
         scheduler.replan(records.retiringSpentOneTimes(), calendars: holidays.calendars)
     }
@@ -117,6 +139,7 @@ private struct PlanInput: Equatable {
 
 private struct AlarmRow: View {
     @Bindable var record: AlarmRecord
+    let next: PlannedRing?
 
     var body: some View {
         Toggle(isOn: Binding(
@@ -133,6 +156,11 @@ private struct AlarmRow: View {
                     .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                if let next {
+                    Text("Next: \(next.date.formatted(.dateTime.weekday(.abbreviated).day().month()))")
+                        .font(.footnote)
+                        .foregroundStyle(Color.accentColor)
+                }
             }
         }
     }
