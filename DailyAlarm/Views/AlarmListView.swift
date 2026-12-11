@@ -6,6 +6,7 @@ struct AlarmListView: View {
     @Environment(\.modelContext) private var context
     @Environment(RingScheduler.self) private var scheduler
     @Environment(HolidayStore.self) private var holidays
+    @Environment(BedtimeNotifications.self) private var bedtime
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @Query(sort: [SortDescriptor(\AlarmRecord.hour), SortDescriptor(\AlarmRecord.minute)])
@@ -57,7 +58,16 @@ struct AlarmListView: View {
             .navigationTitle("DailyAlarm")
             .navigationDestination(for: AlarmRecord.self) { UpcomingView(record: $0) }
             .toolbar {
-                Button("Add Alarm", systemImage: "plus") { isAdding = true }
+                ToolbarItem(placement: .topBarLeading) {
+                    NavigationLink {
+                        BedtimeSettingsView()
+                    } label: {
+                        Label("Settings", systemImage: "gearshape")
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Add Alarm", systemImage: "plus") { isAdding = true }
+                }
             }
             .sheet(isPresented: $isAdding) { AlarmEditorView(record: nil) }
             .sheet(item: $editing) { AlarmEditorView(record: $0) }
@@ -90,7 +100,9 @@ struct AlarmListView: View {
     }
 
     private func replan() {
-        scheduler.replan(records.retiringSpentOneTimes(), calendars: holidays.calendars)
+        let alarms = records.retiringSpentOneTimes()
+        scheduler.replan(alarms, calendars: holidays.calendars)
+        bedtime.update(alarms: alarms, calendars: holidays.calendars)
     }
 
     /// Calendar-years with no holiday data that an enabled Alarm will ring through.

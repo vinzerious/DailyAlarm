@@ -2,6 +2,7 @@
 import bundledHolidays from "../../DailyAlarm/Resources/holidays.json?raw";
 import { type Alarm, HOLIDAY_CALENDAR_IDS, type HolidayCalendar, parseLocalDate } from "./core/domain";
 import { decodeHolidayData, mergeHolidayData } from "./core/holidayData";
+import { SLEEP_LENGTHS } from "./core/bedtime";
 import type { RingState } from "./core/ringer";
 
 const ALARMS_KEY = "dailyalarm.alarms.v1";
@@ -127,3 +128,15 @@ const isoMap = (m: Record<string, Date>) => Object.fromEntries(Object.entries(m)
 
 export const loadKeepAwake = () => read(KEEP_AWAKE_KEY) === true;
 export const saveKeepAwake = (on: boolean) => write(KEEP_AWAKE_KEY, on);
+
+
+const BEDTIME_KEY = "dailyalarm.bedtime.v1";
+export function loadBedtime(): { enabled: boolean; sleepMinutes: number } {
+  const value = read(BEDTIME_KEY);
+  if (typeof value === "object" && value !== null && "enabled" in value && "sleepMinutes" in value &&
+      typeof value.sleepMinutes === "number" && SLEEP_LENGTHS.includes(value.sleepMinutes)) {
+    return { enabled: value.enabled === true, sleepMinutes: value.sleepMinutes };
+  }
+  return { enabled: false, sleepMinutes: 480 };
+}
+export const saveBedtime = (value: ReturnType<typeof loadBedtime>) => write(BEDTIME_KEY, value);

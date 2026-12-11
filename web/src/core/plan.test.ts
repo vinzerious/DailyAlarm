@@ -14,6 +14,7 @@ import {
   rings,
 } from "./domain";
 import { pinOneTime, planRings } from "./plan";
+import { bedtimeReminder } from "./bedtime";
 import { decodeHolidayData } from "./holidayData";
 
 const at = (y: number, m: number, d: number, h = 0, min = 0) => new Date(y, m - 1, d, h, min);
@@ -195,4 +196,18 @@ describe("localDate", () => {
   test("formats with zero padding", () => {
     expect(localDate(at(2027, 1, 5, 23, 59))).toBe("2027-01-05");
   });
+});
+
+test("bedtime follows the next ringing occurrence, includes the label and skips expired reminders", () => {
+  const sunday = at(2026, 12, 6, 20);
+  const monday = localDate(at(2026, 12, 7));
+  const work = { ...alarm(), label: "Work" };
+  const next = (now: Date, alarms: Alarm[], calendars: HolidayCalendar[] = []) =>
+    bedtimeReminder(planRings(alarms, calendars, now), alarms, 480, now);
+
+  expect(next(sunday, [work])).toMatchObject({ date: at(2026, 12, 6, 23), label: "Work" });
+  expect(next(sunday, [work], [government([[monday, "Holiday"]])])?.date).toEqual(at(2026, 12, 7, 23));
+  expect(next(sunday, [{ ...work, daysOff: [monday] }])?.ring.date).toEqual(at(2026, 12, 8, 7));
+  expect(next(at(2026, 12, 6, 23, 1), [work])).toBeUndefined();
+  expect(next(sunday, [{ ...work, isEnabled: false }])).toBeUndefined();
 });
