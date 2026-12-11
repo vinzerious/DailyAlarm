@@ -34,6 +34,12 @@ export interface AlarmTime {
   minute: number;
 }
 
+export interface ShiftRotation {
+  daysOn: number;
+  daysOff: number;
+  firstDay: LocalDate;
+}
+
 export interface Alarm extends AlarmTime {
   id: string;
   /** Empty means a One-time Alarm. */
@@ -47,10 +53,12 @@ export interface Alarm extends AlarmTime {
   daysOff: LocalDate[];
   /** For a One-time Alarm: the date it rings on, pinned when saved. */
   oneTimeDate?: LocalDate;
+  rotation?: ShiftRotation;
   weekdayTimes?: Partial<Record<Weekday, AlarmTime>>;
 }
 
 export function weekdayExceptions(alarm: Alarm): Partial<Record<Weekday, AlarmTime>> {
+  if (alarm.rotation) return {};
   const times: Partial<Record<Weekday, AlarmTime>> = {};
   for (const day of alarm.repeatDays) {
     const time = alarm.weekdayTimes?.[day];
@@ -74,7 +82,7 @@ export interface PlannedRing {
   decision: Decision;
 }
 
-export const isOneTime = (alarm: Alarm) => alarm.repeatDays.length === 0;
+export const isOneTime = (alarm: Alarm) => !alarm.rotation && alarm.repeatDays.length === 0;
 
 export const rings = (decision: Decision) =>
   decision.kind === "ring" || decision.kind === "ringOverride" || decision.kind === "ringUncovered";

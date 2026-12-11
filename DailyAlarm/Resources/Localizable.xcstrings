@@ -1,6 +1,12 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Weekdays" : { "localizations" : { "th" : { "stringUnit" : { "state" : "translated", "value" : "วันในสัปดาห์" } } } },
+    "Rotation" : { "localizations" : { "th" : { "stringUnit" : { "state" : "translated", "value" : "รอบกะ" } } } },
+    "First day on" : { "localizations" : { "th" : { "stringUnit" : { "state" : "translated", "value" : "วันทำงานวันแรก" } } } },
+    "Days on: %lld" : { "localizations" : { "th" : { "stringUnit" : { "state" : "translated", "value" : "จำนวนวันทำงาน: %lld" } } } },
+    "Days off: %lld" : { "localizations" : { "th" : { "stringUnit" : { "state" : "translated", "value" : "จำนวนวันหยุด: %lld" } } } },
+    "%lld on · %lld off" : { "localizations" : { "th" : { "stringUnit" : { "state" : "translated", "value" : "%lld วันทำงาน · %lld วันหยุด" } } } },
     "%@ holidays for %@ are not available yet. Alarms ring normally on those days." : {
       "localizations" : {
         "en" : {

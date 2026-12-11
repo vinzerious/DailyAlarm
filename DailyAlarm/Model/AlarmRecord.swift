@@ -29,6 +29,16 @@ final class AlarmRecord {
     /// One-time Alarm's pinned date as `yyyy-MM-dd`.
     var oneTimeDateValue: String?
     var weekdayTimesData: Data?
+    var rotationData: Data?
+
+    var rotation: ShiftRotation? {
+        get {
+            guard let rotationData, let value = try? JSONDecoder().decode(ShiftRotation.self, from: rotationData),
+                  value.isValid else { return nil }
+            return value
+        }
+        set { rotationData = newValue.flatMap { try? JSONEncoder().encode($0) } }
+    }
 
     init(hour: Int = 7, minute: Int = 0, repeatDays: Set<Weekday> = Weekday.workdays) {
         self.id = UUID()
@@ -82,7 +92,7 @@ final class AlarmRecord {
             calendarID: calendarID, isEnabled: isEnabled,
             overrides: overrides, daysOff: daysOff,
             oneTimeDate: oneTimeDateValue.flatMap(LocalDate.init(iso:)),
-            weekdayTimes: weekdayTimes
+            weekdayTimes: weekdayTimes, rotation: rotation
         )
     }
 

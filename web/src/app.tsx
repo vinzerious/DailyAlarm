@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import {
   type Alarm,
   type AlarmTime,
+  type ShiftRotation,
   HOLIDAY_CALENDAR_IDS,
   type HolidayCalendar,
   type HolidayCalendarID,
@@ -255,6 +256,7 @@ export function App() {
 // --- List -------------------------------------------------------------------------------
 
 function repeatSummary(alarm: Alarm): string {
+  if (alarm.rotation) return t.rotationSummary(alarm.rotation.daysOn, alarm.rotation.daysOff);
   if (isOneTime(alarm)) {
     const date = alarm.oneTimeDate && parseLocalDate(alarm.oneTimeDate);
     return date ? `${t.once} · ${formatDay(date)}` : t.once;
@@ -413,6 +415,10 @@ function AlarmEditor(props: {
   const [draft, setDraft] = useState(props.initial);
   const [usesWeekdayTimes, setUsesWeekdayTimes] = useState(() => Object.keys(weekdayExceptions(props.initial)).length > 0);
 
+  function updateRotation(rotation: ShiftRotation | undefined) {
+    setDraft((current) => ({ ...current, rotation }));
+  }
+
   function toggleDay(day: Weekday) {
     const repeatDays = draft.repeatDays.includes(day)
       ? draft.repeatDays.filter((selected) => selected !== day)
@@ -449,23 +455,39 @@ function AlarmEditor(props: {
 
         <fieldset class="field">
           <legend>{t.repeat}</legend>
-          <div class="days">
-            {DISPLAY_DAYS.map((d) => (
-              <button
-                key={d}
-                type="button"
-                class="day"
-                aria-pressed={draft.repeatDays.includes(d)}
-                onClick={() => toggleDay(d)}
-              >
-                {weekdayName(d)}
-              </button>
-            ))}
-          </div>
-          {draft.repeatDays.length === 0 && <p class="hint">{t.once}</p>}
+          <select
+            aria-label={t.repeat}
+            value={draft.rotation ? "rotation" : "weekdays"}
+            onChange={(event) => updateRotation(event.currentTarget.value === "rotation"
+              ? { daysOn: 4, daysOff: 2, firstDay: localDate(new Date()) }
+              : undefined)}
+          >
+            <option value="weekdays">{t.weekdays}</option>
+            <option value="rotation">{t.rotation}</option>
+          </select>
+          {draft.rotation ? (
+            <RotationFields rotation={draft.rotation} onChange={updateRotation} />
+          ) : (
+            <>
+              <div class="days">
+                {DISPLAY_DAYS.map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    class="day"
+                    aria-pressed={draft.repeatDays.includes(d)}
+                    onClick={() => toggleDay(d)}
+                  >
+                    {weekdayName(d)}
+                  </button>
+                ))}
+              </div>
+              {draft.repeatDays.length === 0 && <p class="hint">{t.once}</p>}
+            </>
+          )}
         </fieldset>
 
-        {draft.repeatDays.length > 0 && (
+        {!draft.rotation && draft.repeatDays.length > 0 && (
           <div class="field">
             <label class="row-toggle">
               <span>{t.differentWeekdayTimes}</span>
@@ -529,6 +551,33 @@ function AlarmEditor(props: {
           <button class="danger" onClick={props.onDelete}>{t.deleteAlarm}</button>
         )}
       </main>
+    </>
+  );
+}
+
+function RotationFields(props: { rotation: ShiftRotation; onChange: (rotation: ShiftRotation) => void }) {
+  const { rotation, onChange } = props;
+  return (
+    <>
+      {(["daysOn", "daysOff"] as const).map((key) => (
+        <label class="field" key={key}>
+          <span>{t[key]}</span>
+          <select value={rotation[key]} onChange={(event) =>
+            onChange({ ...rotation, [key]: Number(event.currentTarget.value) })
+          }>
+            {Array.from({ length: 14 }, (_, index) => index + 1).map((count) => (
+              <option key={count} value={count}>{count}</option>
+            ))}
+          </select>
+        </label>
+      ))}
+      <label class="field">
+        <span>{t.rotationStart}</span>
+        <input type="date" required value={rotation.firstDay} onChange={(event) => {
+          const firstDay = event.currentTarget.value;
+          if (parseLocalDate(firstDay)) onChange({ ...rotation, firstDay });
+        }} />
+      </label>
     </>
   );
 }

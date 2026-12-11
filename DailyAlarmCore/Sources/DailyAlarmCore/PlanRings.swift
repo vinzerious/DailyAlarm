@@ -33,6 +33,7 @@ public func planRings(
 }
 
 private func occurs(_ alarm: Alarm, on day: Date, weekday: Weekday?, calendar: Calendar) -> Bool {
+    if let rotation = alarm.rotation { return rotation.includes(LocalDate(day, in: calendar)) }
     if alarm.isOneTime {
         return alarm.oneTimeDate == LocalDate(day, in: calendar)
     }
