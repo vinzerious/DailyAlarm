@@ -31,7 +31,7 @@ import {
   unlockAudio,
   wakeLockSupported,
 } from "./alerts";
-import { formatClock, formatDay, formatTime, formatYear, holidayName, t, weekdayName } from "./i18n";
+import { formatClock, formatDay, formatTime, formatYear, holidayName, soundName, t, weekdayName } from "./i18n";
 import * as store from "./store";
 
 /** Remote holiday updates are checked at most this often. */
@@ -451,7 +451,7 @@ function AlarmEditor(props: {
               previewTone(sound);
             }}
           >
-            {ALARM_SOUNDS.map((sound) => <option key={sound} value={sound}>{t.soundNames[sound]}</option>)}
+            {ALARM_SOUNDS.map((sound) => <option key={sound} value={sound}>{soundName(sound)}</option>)}
           </select>
         </label>
 

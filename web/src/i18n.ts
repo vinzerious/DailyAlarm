@@ -1,5 +1,5 @@
 // Thai + English UI strings. Thai wording reuses DailyAlarm/Resources/Localizable.xcstrings.
-import type { Holiday, HolidayCalendarID } from "./core/domain";
+import type { AlarmSound, Holiday, HolidayCalendarID } from "./core/domain";
 
 export type Lang = "th" | "en";
 
@@ -20,13 +20,6 @@ const en = {
   repeat: "Repeat",
   once: "Once",
   sound: "Alarm sound",
-  soundNames: {
-    classic: "Classic",
-    chime: "Chime",
-    "soft-bells": "Soft bells",
-    digital: "Digital",
-    rising: "Rising",
-  },
   label: "Label",
   skipHolidaysOf: "Skip holidays of",
   skipHolidaysHelp: "The alarm stays silent on this calendar's holidays.",
@@ -83,13 +76,6 @@ const th: typeof en = {
   repeat: "ทำซ้ำ",
   once: "ครั้งเดียว",
   sound: "เสียงปลุก",
-  soundNames: {
-    classic: "คลาสสิก",
-    chime: "เสียงระฆัง",
-    "soft-bells": "ระฆังเบา",
-    digital: "ดิจิทัล",
-    rising: "เสียงไต่ระดับ",
-  },
   label: "ป้ายกำกับ",
   skipHolidaysOf: "งดปลุกในวันหยุดของ",
   skipHolidaysHelp: "นาฬิกาปลุกจะไม่ดังในวันหยุดของปฏิทินนี้",
@@ -136,6 +122,16 @@ const th: typeof en = {
 };
 
 export const t = lang === "th" ? th : en;
+
+const soundNames = {
+  classic: { en: "Classic", th: "คลาสสิก" },
+  chime: { en: "Chime", th: "เสียงระฆัง" },
+  "soft-bells": { en: "Soft bells", th: "ระฆังเบา" },
+  digital: { en: "Digital", th: "ดิจิทัล" },
+  rising: { en: "Rising", th: "เสียงไต่ระดับ" },
+} satisfies Record<AlarmSound, Record<Lang, string>>;
+
+export const soundName = (sound: AlarmSound) => soundNames[sound][lang];
 
 export const holidayName = (h: Holiday) => (lang === "th" ? h.nameTH : h.nameEN);
 
