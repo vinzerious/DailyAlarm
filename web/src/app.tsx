@@ -30,7 +30,7 @@ import {
   unlockAudio,
   wakeLockSupported,
 } from "./alerts";
-import { formatClock, formatDay, formatTime, formatYear, holidayName, t, weekdayName } from "./i18n";
+import { dismissalText, formatClock, formatDay, formatTime, formatYear, holidayName, t, weekdayName } from "./i18n";
 import * as store from "./store";
 
 /** Remote holiday updates are checked at most this often. */
@@ -502,9 +502,9 @@ function AlarmEditor(props: {
         )}
 
         <label class="row-toggle">
-          <span>{t.mathDismissal}</span>
+          <span>{dismissalText("mathDismissal")}</span>
           <Switch
-            label={t.mathDismissal}
+            label={dismissalText("mathDismissal")}
             checked={draft.requiresMathDismissal === true}
             onChange={(on) => setDraft((alarm) => ({ ...alarm, requiresMathDismissal: on }))}
           />
@@ -746,12 +746,12 @@ function RingView(props: { time: string; label: string; requiresMath: boolean; o
         {sum ? (
           <form class="ring-math" onSubmit={(event) => { event.preventDefault(); submitAnswer(); }}>
             <label>
-              <span>{t.mathDismissal} · {sum.left} + {sum.right}</span>
-              <input ref={answerRef} inputMode="numeric" pattern="[0-9]+" aria-label={t.answer}
+              <span>{dismissalText("mathDismissal")} · {sum.left} + {sum.right}</span>
+              <input ref={answerRef} inputMode="numeric" pattern="[0-9]+" aria-label={dismissalText("answer")}
                 value={answer} onInput={(event) => setAnswer(event.currentTarget.value)} />
             </label>
-            {incorrect && <p role="status">{t.incorrectSum}</p>}
-            <button class="ring-stop" disabled={!answer}>{t.submitAnswer}</button>
+            {incorrect && <p role="status">{dismissalText("incorrectSum")}</p>}
+            <button type="submit" class="ring-stop" disabled={!answer}>{dismissalText("submitAnswer")}</button>
           </form>
         ) : <button class="ring-stop" ref={stopRef} onClick={props.onStop}>{t.stop}</button>}
       </div>

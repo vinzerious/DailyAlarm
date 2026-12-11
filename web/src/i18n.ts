@@ -39,10 +39,6 @@ const en = {
   next: "Next",
   stop: "Stop",
   snooze: "Snooze",
-  mathDismissal: "Solve a sum to stop",
-  answer: "Answer",
-  submitAnswer: "Submit",
-  incorrectSum: "Try another sum.",
   snoozedUntil: "Snoozed until",
   keepOpen: "Alarms ring only while this page is open. Keep this tab or the installed app open, and the device awake and plugged in.",
   enableSound: "Tap anywhere to enable alarm sound.",
@@ -99,10 +95,6 @@ const th: typeof en = {
   next: "ครั้งถัดไป",
   stop: "หยุด",
   snooze: "เลื่อนปลุก",
-  mathDismissal: "แก้โจทย์บวกเพื่อหยุดปลุก",
-  answer: "คำตอบ",
-  submitAnswer: "ส่งคำตอบ",
-  incorrectSum: "ลองโจทย์ใหม่",
   snoozedUntil: "เลื่อนปลุกถึง",
   keepOpen: "นาฬิกาปลุกจะดังเฉพาะเมื่อเปิดหน้านี้ไว้ กรุณาเปิดแท็บหรือแอปที่ติดตั้งไว้ และให้อุปกรณ์ไม่หลับและเสียบชาร์จ",
   enableSound: "แตะที่ใดก็ได้เพื่อเปิดเสียงปลุก",
@@ -130,6 +122,15 @@ const th: typeof en = {
 };
 
 export const t = lang === "th" ? th : en;
+
+const dismissalStrings = {
+  mathDismissal: { en: "Solve a sum to stop", th: "แก้โจทย์บวกเพื่อหยุดปลุก" },
+  answer: { en: "Answer", th: "คำตอบ" },
+  submitAnswer: { en: "Submit", th: "ส่งคำตอบ" },
+  incorrectSum: { en: "Try another sum.", th: "ลองโจทย์ใหม่" },
+};
+
+export const dismissalText = (key: keyof typeof dismissalStrings) => dismissalStrings[key][lang];
 
 export const holidayName = (h: Holiday) => (lang === "th" ? h.nameTH : h.nameEN);
 

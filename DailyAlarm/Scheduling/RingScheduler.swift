@@ -7,7 +7,7 @@ import SwiftUI
 
 struct DailyAlarmMetadata: AlarmMetadata {}
 
-struct MathDismissalRing: Identifiable {
+struct MathDismissalRing: Identifiable, Codable {
     let id: UUID
     let alarmID: UUID
     let title: String
@@ -218,23 +218,19 @@ struct OpenMathDismissalIntent: LiveActivityIntent {
     static let isDiscoverable = false
     static let supportedModes: IntentModes = .foreground(.immediate)
 
-    @Parameter(title: "System alarm ID") var systemID: String
-    @Parameter(title: "Alarm ID") var alarmID: String
-    @Parameter(title: "Alarm title") var alarmTitle: String
+    @Parameter(title: "Ringing alarm") var encodedRing: String
 
     init() {}
 
     init(systemID: UUID, request: AlarmRequest) {
-        self.systemID = systemID.uuidString
-        self.alarmID = request.alarmID.uuidString
-        self.alarmTitle = request.title
+        let ring = MathDismissalRing(id: systemID, alarmID: request.alarmID, title: request.title)
+        encodedRing = (try? JSONEncoder().encode(ring)).map { String(decoding: $0, as: UTF8.self) } ?? ""
     }
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        if let systemID = UUID(uuidString: systemID), let alarmID = UUID(uuidString: alarmID) {
-            RingScheduler.shared.openMathDismissal(MathDismissalRing(id: systemID, alarmID: alarmID, title: alarmTitle))
-        }
+        let ring = try JSONDecoder().decode(MathDismissalRing.self, from: Data(encodedRing.utf8))
+        RingScheduler.shared.openMathDismissal(ring)
         return .result()
     }
 }
