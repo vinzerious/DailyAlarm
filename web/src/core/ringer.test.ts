@@ -2,7 +2,7 @@
 // Runs with TZ=Asia/Bangkok (see package.json).
 import { describe, expect, test } from "vitest";
 import type { Alarm, HolidayCalendar, Weekday } from "./domain";
-import { type RingState, EMPTY_RING_STATE, GRACE_MS, SNOOZE_MS, acknowledge, dueRings, forgetAlarm, resetAlarm } from "./ringer";
+import { type RingState, EMPTY_RING_STATE, GRACE_MS, SNOOZE_MS, acknowledge, canSnooze, dueRings, forgetAlarm, resetAlarm } from "./ringer";
 
 const at = (y: number, m: number, d: number, h = 0, min = 0) => new Date(y, m - 1, d, h, min);
 const MON = 2, THU = 5;
@@ -115,4 +115,20 @@ describe("editing an Alarm", () => {
     const snoozed = acknowledge(EMPTY_RING_STATE, { alarmID: a.id, date: at(2026, 12, 7, 7), snoozed: false }, at(2026, 12, 7, 7, 1), "snooze");
     expect(forgetAlarm(snoozed, a.id)).toEqual(EMPTY_RING_STATE);
   });
+});
+
+test("snooze limit counts only a single occurrence of a single alarm", () => {
+  const first = alarm();
+  const second = alarm();
+  const start = at(2026, 12, 7, 7);
+  const original = { alarmID: first.id, date: start, snoozed: false };
+  expect(canSnooze(0, original, EMPTY_RING_STATE)).toBe(false);
+  let state = acknowledge(EMPTY_RING_STATE, original, start, "snooze");
+  const again = { ...original, date: new Date(start.getTime() + SNOOZE_MS), snoozed: true };
+  expect(canSnooze(2, again, state)).toBe(true);
+  state = acknowledge(state, again, again.date, "snooze");
+  expect(canSnooze(2, again, state)).toBe(false);
+  expect(canSnooze(-1, again, state)).toBe(true);
+  expect(canSnooze(2, { ...original, alarmID: second.id }, state)).toBe(true);
+  expect(canSnooze(2, original, state)).toBe(true);
 });

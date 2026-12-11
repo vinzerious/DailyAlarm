@@ -110,6 +110,23 @@ public struct AlarmTime: Hashable, Codable, Sendable {
     }
 }
 
+public enum SnoozeLimit: Int, CaseIterable, Codable, Sendable {
+    case unlimited = -1
+    case none = 0
+    case one = 1
+    case two = 2
+    case three = 3
+    case five = 5
+
+    public var remaining: Int? { self == .unlimited ? nil : rawValue }
+
+    public static func permits(_ remaining: Int?) -> Bool { remaining.map { $0 > 0 } ?? true }
+
+    public static func afterSnoozing(_ remaining: Int?) -> Int? {
+        remaining.map { max(0, $0 - 1) }
+    }
+}
+
 public struct Alarm: Hashable, Codable, Sendable, Identifiable {
     public var id: UUID
     public var hour: Int
@@ -126,6 +143,7 @@ public struct Alarm: Hashable, Codable, Sendable, Identifiable {
     public var oneTimeDate: LocalDate?
 
     public var weekdayTimes: [Weekday: AlarmTime]?
+    public var snoozeLimit: SnoozeLimit?
 
     public var mainTime: AlarmTime { AlarmTime(hour: hour, minute: minute) }
 
@@ -163,9 +181,10 @@ public struct Alarm: Hashable, Codable, Sendable, Identifiable {
         id: UUID, hour: Int, minute: Int, repeatDays: Set<Weekday>, label: String?,
         calendarID: HolidayCalendarID, isEnabled: Bool,
         overrides: Set<LocalDate> = [], daysOff: Set<LocalDate> = [], oneTimeDate: LocalDate? = nil,
-        weekdayTimes: [Weekday: AlarmTime]? = nil
+        weekdayTimes: [Weekday: AlarmTime]? = nil, snoozeLimit: SnoozeLimit? = nil
     ) {
         self.weekdayTimes = weekdayTimes
+        self.snoozeLimit = snoozeLimit
         self.oneTimeDate = oneTimeDate
         self.id = id
         self.hour = hour

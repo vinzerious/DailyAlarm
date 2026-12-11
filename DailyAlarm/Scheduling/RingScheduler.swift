@@ -40,17 +40,20 @@ final class RingScheduler {
     @discardableResult
     func replan(_ alarms: [DailyAlarmCore.Alarm], calendars: [HolidayCalendar]) -> Task<Void, Never> {
         let labels = Dictionary(uniqueKeysWithValues: alarms.map { ($0.id, $0.label) })
+        let limits = Dictionary(uniqueKeysWithValues: alarms.map { ($0.id, $0.snoozeLimit ?? .unlimited) })
         let previous = pending
         let pass = Task {
             await previous?.value
             let plan = planRings(alarms: alarms, calendars: calendars, now: .now, calendar: .current)
-            await self.apply(plan, labels: labels)
+            await self.apply(plan, labels: labels, limits: limits)
         }
         pending = pass
         return pass
     }
 
-    func snooze(systemID: UUID, alarmID: UUID, title: String) async throws {
+    func snooze(systemID: UUID, alarmID: UUID, title: String, remaining: Int?) async throws {
+        guard SnoozeLimit.permits(remaining) else { return }
+        let nextRemaining = SnoozeLimit.afterSnoozing(remaining)
         let request = SnoozedRing.request(alarmID: alarmID, title: title, now: .now)
         let previous = pending
         let pass = Task {
@@ -62,11 +65,11 @@ final class RingScheduler {
                 }
                 let newID = SnoozedRing.systemID()
                 do {
-                    _ = try await manager.schedule(id: newID, configuration: Self.configuration(for: request, systemID: newID))
+                    _ = try await manager.schedule(id: newID, configuration: Self.configuration(for: request, systemID: newID, remaining: nextRemaining))
                 } catch AlarmManager.AlarmError.maximumLimitReached {
                     // Free the alert's slot if the rolling window has filled AlarmKit's capacity.
                     try manager.stop(id: systemID)
-                    _ = try await manager.schedule(id: newID, configuration: Self.configuration(for: request, systemID: newID))
+                    _ = try await manager.schedule(id: newID, configuration: Self.configuration(for: request, systemID: newID, remaining: nextRemaining))
                     return
                 }
                 do {
@@ -85,7 +88,7 @@ final class RingScheduler {
         try await pass.value
     }
 
-    private func apply(_ plan: [PlannedRing], labels: [UUID: String?]) async {
+    private func apply(_ plan: [PlannedRing], labels: [UUID: String?], limits: [UUID: SnoozeLimit]) async {
         let manager = AlarmManager.shared
         // Authorization is requested by the permission explanation screen, never from here.
         // The list view shows its own permission banner for this case.
@@ -104,7 +107,7 @@ final class RingScheduler {
             )
             for request in requests where request.date > .now {
                 let id = UUID()
-                _ = try await manager.schedule(id: id, configuration: Self.configuration(for: request, systemID: id))
+                _ = try await manager.schedule(id: id, configuration: Self.configuration(for: request, systemID: id, remaining: limits[request.alarmID]?.remaining))
             }
             lastError = nil
         } catch {
@@ -113,13 +116,14 @@ final class RingScheduler {
     }
 
     nonisolated private static func configuration(
-        for request: AlarmRequest, systemID: UUID
+        for request: AlarmRequest, systemID: UUID, remaining: Int?
     ) -> AlarmManager.AlarmConfiguration<DailyAlarmMetadata> {
         let title = LocalizedStringResource(stringLiteral: request.title)
-        let snooze = AlarmButton(text: "Snooze", textColor: .white, systemImageName: "zzz")
+        let canSnooze = SnoozeLimit.permits(remaining)
+        let snooze = canSnooze ? AlarmButton(text: "Snooze", textColor: .white, systemImageName: "zzz") : nil
         let alert: AlarmPresentation.Alert
         if #available(iOS 26.1, *) {
-            alert = AlarmPresentation.Alert(title: title, secondaryButton: snooze, secondaryButtonBehavior: .custom)
+            alert = AlarmPresentation.Alert(title: title, secondaryButton: snooze, secondaryButtonBehavior: canSnooze ? .custom : nil)
         } else {
             alert = legacyAlert(title: title, snooze: snooze)
         }
@@ -130,17 +134,17 @@ final class RingScheduler {
                 metadata: DailyAlarmMetadata(),
                 tintColor: .orange
             ),
-            secondaryIntent: SnoozeAlarmIntent(systemID: systemID, request: request)
+            secondaryIntent: canSnooze ? SnoozeAlarmIntent(systemID: systemID, request: request, remaining: remaining) : nil
         )
     }
 
     @available(iOS, introduced: 26.0, deprecated: 26.1)
-    nonisolated private static func legacyAlert(title: LocalizedStringResource, snooze: AlarmButton) -> AlarmPresentation.Alert {
+    nonisolated private static func legacyAlert(title: LocalizedStringResource, snooze: AlarmButton?) -> AlarmPresentation.Alert {
         AlarmPresentation.Alert(
             title: title,
             stopButton: AlarmButton(text: "Stop", textColor: .white, systemImageName: "stop.circle"),
             secondaryButton: snooze,
-            secondaryButtonBehavior: .custom
+            secondaryButtonBehavior: snooze != nil ? .custom : nil
         )
     }
 }
@@ -153,9 +157,12 @@ struct SnoozeAlarmIntent: LiveActivityIntent {
     @Parameter(title: "Alarm ID") var alarmID: String
     @Parameter(title: "Alarm title") var alarmTitle: String
 
+    @Parameter(title: "Remaining snoozes") var remaining: Int?
+
     init() {}
 
-    init(systemID: UUID, request: AlarmRequest) {
+    init(systemID: UUID, request: AlarmRequest, remaining: Int?) {
+        self.remaining = remaining
         self.systemID = systemID.uuidString
         self.alarmID = request.alarmID.uuidString
         self.alarmTitle = request.title
@@ -164,7 +171,7 @@ struct SnoozeAlarmIntent: LiveActivityIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         if let systemID = UUID(uuidString: systemID), let alarmID = UUID(uuidString: alarmID) {
-            try await RingScheduler.shared.snooze(systemID: systemID, alarmID: alarmID, title: alarmTitle)
+            try await RingScheduler.shared.snooze(systemID: systemID, alarmID: alarmID, title: alarmTitle, remaining: remaining)
         }
         return .result()
     }

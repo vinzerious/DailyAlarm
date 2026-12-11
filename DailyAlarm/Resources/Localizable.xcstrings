@@ -1,6 +1,8 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "No snooze" : { "localizations" : { "th" : { "stringUnit" : { "state" : "translated", "value" : "ไม่เลื่อนปลุก" } } } },
+    "Unlimited" : { "localizations" : { "th" : { "stringUnit" : { "state" : "translated", "value" : "ไม่จำกัด" } } } },
     "%@ holidays for %@ are not available yet. Alarms ring normally on those days." : {
       "localizations" : {
         "en" : {

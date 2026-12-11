@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import {
   type Alarm,
   type AlarmTime,
+  SNOOZE_LIMITS,
+  snoozeLimit,
   HOLIDAY_CALENDAR_IDS,
   type HolidayCalendar,
   type HolidayCalendarID,
@@ -17,7 +19,7 @@ import {
 } from "./core/domain";
 import { mergeHolidayData } from "./core/holidayData";
 import { pinOneTime, planRings } from "./core/plan";
-import { type DueRing, type RingState, acknowledge, dueRings, forgetAlarm, resetAlarm } from "./core/ringer";
+import { type DueRing, type RingState, acknowledge, canSnooze, dueRings, forgetAlarm, resetAlarm } from "./core/ringer";
 import {
   audioReady,
   notificationsSupported,
@@ -136,7 +138,12 @@ export function App() {
 
   function acknowledgeRing(action: "stop" | "snooze") {
     if (!ringing) return;
-    setRingState((state) => acknowledge(state, ringing, new Date(), action));
+    setRingState((state) => {
+      const handled = state.handledUntil[ringing.alarmID];
+      if (handled && handled >= ringing.date) return state;
+      if (action === "snooze" && !canSnooze(ringingAlarm?.snoozeLimit, ringing, state)) return state;
+      return acknowledge(state, ringing, new Date(), action);
+    });
     // A One-time Alarm is done once it has rung.
     if (action === "stop") {
       setAlarms((all) => all.map((a) => (a.id === ringing.alarmID && isOneTime(a) ? { ...a, isEnabled: false } : a)));
@@ -245,7 +252,7 @@ export function App() {
           time={formatClock(ringing.date)}
           label={ringingAlarm?.label || t.alarm}
           onStop={() => acknowledgeRing("stop")}
-          onSnooze={() => acknowledgeRing("snooze")}
+          onSnooze={canSnooze(ringingAlarm?.snoozeLimit, ringing, ringState) ? () => acknowledgeRing("snooze") : undefined}
         />
       )}
     </div>
@@ -499,6 +506,18 @@ function AlarmEditor(props: {
         )}
 
         <label class="field">
+          <span>{t.snooze}</span>
+          <select value={draft.snoozeLimit ?? -1} onChange={(event) => {
+            const limit = snoozeLimit(Number(event.currentTarget.value));
+            setDraft((alarm) => ({ ...alarm, snoozeLimit: limit }));
+          }}>
+            {SNOOZE_LIMITS.map((limit) => (
+              <option key={limit} value={limit}>{limit === -1 ? t.snoozeUnlimited : limit === 0 ? t.noSnooze : limit}</option>
+            ))}
+          </select>
+        </label>
+
+        <label class="field">
           <span>{t.label}</span>
           <input
             type="text"
@@ -700,7 +719,7 @@ function Holidays(props: {
   );
 }
 
-function RingView(props: { time: string; label: string; onStop: () => void; onSnooze: () => void }) {
+function RingView(props: { time: string; label: string; onStop: () => void; onSnooze?: () => void }) {
   const stopRef = useRef<HTMLButtonElement>(null);
   useEffect(() => stopRef.current?.focus(), []);
   return (
@@ -709,7 +728,7 @@ function RingView(props: { time: string; label: string; onStop: () => void; onSn
       <p class="ring-time">{props.time}</p>
       <p class="ring-label" id="ring-label">{props.label}</p>
       <div class="ring-actions">
-        <button class="ring-snooze" onClick={props.onSnooze}>{t.snooze}</button>
+        {props.onSnooze && <button class="ring-snooze" onClick={props.onSnooze}>{t.snooze}</button>}
         <button class="ring-stop" ref={stopRef} onClick={props.onStop}>{t.stop}</button>
       </div>
     </div>
