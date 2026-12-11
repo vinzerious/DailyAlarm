@@ -32,6 +32,14 @@ public func planRings(
     return rings.sorted { $0.date < $1.date }
 }
 
+/// The next occurrence that will actually ring, including any Holiday Override.
+public func nextRingingOccurrence(
+    for alarm: Alarm, calendars: [HolidayCalendar], now: Date, calendar: Calendar
+) -> PlannedRing? {
+    planRings(alarms: [alarm], calendars: calendars, now: now, calendar: calendar)
+        .first { $0.decision.rings }
+}
+
 private func occurs(_ alarm: Alarm, on day: Date, weekday: Weekday?, calendar: Calendar) -> Bool {
     if alarm.isOneTime {
         return alarm.oneTimeDate == LocalDate(day, in: calendar)

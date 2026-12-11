@@ -5,7 +5,7 @@ import {
   HOLIDAY_CALENDAR_IDS,
   type HolidayCalendar,
   type HolidayCalendarID,
-  type PlannedRing,
+  type LocalDate,
   type Weekday,
   WORKDAYS,
   holidayOn,
@@ -16,7 +16,7 @@ import {
   weekdayExceptions,
 } from "./core/domain";
 import { mergeHolidayData } from "./core/holidayData";
-import { pinOneTime, planRings } from "./core/plan";
+import { nextRingingOccurrence, pinOneTime, planRings } from "./core/plan";
 import { type DueRing, type RingState, acknowledge, dueRings, forgetAlarm, resetAlarm } from "./core/ringer";
 import {
   audioReady,
@@ -171,6 +171,16 @@ export function App() {
 
   const updateAlarm = (alarm: Alarm) => setAlarms((all) => all.map((a) => (a.id === alarm.id ? alarm : a)));
 
+  function skipNext(alarmID: string, expectedDate: LocalDate) {
+    const clickedAt = new Date();
+    setAlarms((all) => all.map((alarm) => {
+      if (alarm.id !== alarmID || isOneTime(alarm)) return alarm;
+      const next = nextRingingOccurrence(alarm, calendars, clickedAt);
+      if (next?.localDate !== expectedDate) return alarm;
+      return { ...alarm, daysOff: [...alarm.daysOff, expectedDate] };
+    }));
+  }
+
   const askNotifications = async () => setPermission(await requestNotifications());
 
   /** Fetches the shared holiday file now and merges it, reporting whether anything changed. */
@@ -196,6 +206,7 @@ export function App() {
           onEdit={(a) => setScreen({ kind: "edit", draft: a, isNew: false })}
           onOpen={(a) => setScreen({ kind: "upcoming", alarmID: a.id })}
           onToggle={toggleAlarm}
+          onSkipNext={skipNext}
           onCancelSnooze={(id) => setRingState((state) => resetAlarm(state, id, new Date()))}
           banners={
             <Banners
@@ -262,10 +273,6 @@ function repeatSummary(alarm: Alarm): string {
   return DISPLAY_DAYS.filter((d) => alarm.repeatDays.includes(d)).map(weekdayName).join(" ");
 }
 
-function nextRing(alarm: Alarm, calendars: HolidayCalendar[], now: Date): PlannedRing | undefined {
-  return planRings([alarm], calendars, now, 30).find((r) => rings(r.decision));
-}
-
 function AlarmList(props: {
   alarms: Alarm[];
   calendars: HolidayCalendar[];
@@ -277,6 +284,7 @@ function AlarmList(props: {
   onEdit: (a: Alarm) => void;
   onOpen: (a: Alarm) => void;
   onToggle: (a: Alarm, on: boolean) => void;
+  onSkipNext: (alarmID: string, expectedDate: LocalDate) => void;
   onCancelSnooze: (alarmID: string) => void;
 }) {
   const sorted = [...props.alarms].sort((a, b) => a.hour * 60 + a.minute - (b.hour * 60 + b.minute));
@@ -317,7 +325,7 @@ function AlarmList(props: {
         ) : (
           <ul class="alarms">
             {sorted.map((alarm) => {
-              const next = alarm.isEnabled ? nextRing(alarm, props.calendars, props.now) : undefined;
+              const next = nextRingingOccurrence(alarm, props.calendars, props.now);
               const exceptions = weekdayExceptions(alarm);
               const timeSummary = DISPLAY_DAYS.flatMap((day) => {
                 const time = exceptions[day];
@@ -346,6 +354,13 @@ function AlarmList(props: {
                       onChange={(on) => props.onToggle(alarm, on)}
                     />
                     <button class="link" onClick={() => props.onEdit(alarm)}>{t.edit}</button>
+                    {alarm.isEnabled && !isOneTime(alarm) && (
+                      <button class="link skip-next" disabled={!next}
+                        onClick={() => { if (next) props.onSkipNext(alarm.id, next.localDate); }}
+                      >
+                        {t.skipNext}
+                      </button>
+                    )}
                   </div>
                 </li>
               );

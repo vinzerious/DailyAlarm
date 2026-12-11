@@ -11,6 +11,7 @@ import {
   holidayOn,
   isOneTime,
   localDate,
+  rings,
   yearOf,
 } from "./domain";
 
@@ -51,6 +52,15 @@ export function planRings(
     }
   }
   return plan.sort((a, b) => a.date.getTime() - b.date.getTime());
+}
+
+/** The next occurrence that will actually ring, including any Holiday Override. */
+export function nextRingingOccurrence(
+  alarm: Alarm,
+  calendars: readonly HolidayCalendar[],
+  now: Date,
+): PlannedRing | undefined {
+  return planRings([alarm], calendars, now).find(({ decision }) => rings(decision));
 }
 
 function occurs(alarm: Alarm, day: Date, weekday: Weekday): boolean {

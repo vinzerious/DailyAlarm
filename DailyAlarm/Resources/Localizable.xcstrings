@@ -217,6 +217,16 @@
         }
       }
     },
+    "Next: %@" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ครั้งถัดไป: %@"
+          }
+        }
+      }
+    },
     "Open Settings" : {
       "localizations" : {
         "th" : {
@@ -263,6 +273,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "บันทึก"
+          }
+        }
+      }
+    },
+    "Skip next" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้ามครั้งถัดไป"
           }
         }
       }

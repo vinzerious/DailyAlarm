@@ -14,7 +14,7 @@ import {
   rings,
   weekdayExceptions,
 } from "./domain";
-import { pinOneTime, planRings } from "./plan";
+import { nextRingingOccurrence, pinOneTime, planRings } from "./plan";
 import { decodeHolidayData } from "./holidayData";
 
 const at = (y: number, m: number, d: number, h = 0, min = 0) => new Date(y, m - 1, d, h, min);
@@ -195,6 +195,32 @@ describe("pinOneTime", () => {
 describe("localDate", () => {
   test("formats with zero padding", () => {
     expect(localDate(at(2027, 1, 5, 23, 59))).toBe("2027-01-05");
+  });
+});
+
+describe("nextRingingOccurrence", () => {
+  const now = at(2026, 12, 7);
+  const monday = localDate(now);
+  const calendars = [government([[monday, "Holiday"]])];
+
+  test("finds a normal weekday and moves past a holiday or Day Off", () => {
+    const repeating = alarm();
+    expect(nextRingingOccurrence(repeating, [government([])], now)?.localDate).toBe(monday);
+    expect(nextRingingOccurrence(repeating, calendars, now)?.date).toEqual(at(2026, 12, 8, 7));
+    const override = { ...repeating, overrides: [monday] };
+    expect(nextRingingOccurrence(override, calendars, now)?.localDate).toBe(monday);
+    expect(nextRingingOccurrence({ ...override, daysOff: [monday] }, calendars, now)?.date).toEqual(at(2026, 12, 8, 7));
+  });
+
+  test("uses the pinned one-time date and returns nothing if the window has no ring", () => {
+    const once = pinOneTime(alarm(7, 0, []), now);
+    expect(nextRingingOccurrence(once, calendars, now)?.localDate).toBe(monday);
+    expect(nextRingingOccurrence(once, calendars, at(2026, 12, 7, 7))).toBeUndefined();
+
+    const repeating = alarm(7, 0, [MON]);
+    const daysOff = [7, 14, 21, 28].map((day) => localDate(at(2026, 12, day)));
+    daysOff.push(localDate(at(2027, 1, 4)));
+    expect(nextRingingOccurrence({ ...repeating, daysOff }, calendars, now)).toBeUndefined();
   });
 });
 
