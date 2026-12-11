@@ -37,19 +37,19 @@ final class RingScheduler {
     /// Re-plans the rolling window. Calls are serialized so cancel/schedule passes never interleave.
     /// Returns the pass so background work can wait for it.
     @discardableResult
-    func replan(_ alarms: [DailyAlarmCore.Alarm], calendars: [HolidayCalendar]) -> Task<Void, Never> {
+    func replan(_ alarms: [DailyAlarmCore.Alarm], calendars: [HolidayCalendar], sounds: [UUID: AlarmSound] = [:]) -> Task<Void, Never> {
         let plan = planRings(alarms: alarms, calendars: calendars, now: .now, calendar: .current)
         let labels = Dictionary(uniqueKeysWithValues: alarms.map { ($0.id, $0.label) })
         let previous = pending
         let pass = Task {
             await previous?.value
-            await self.apply(plan, labels: labels)
+            await self.apply(plan, labels: labels, sounds: sounds)
         }
         pending = pass
         return pass
     }
 
-    private func apply(_ plan: [PlannedRing], labels: [UUID: String?]) async {
+    private func apply(_ plan: [PlannedRing], labels: [UUID: String?], sounds: [UUID: AlarmSound]) async {
         let manager = AlarmManager.shared
         // Authorization is requested by the permission explanation screen, never from here.
         // The list view shows its own permission banner for this case.
@@ -66,7 +66,7 @@ final class RingScheduler {
                 lastRingNote: String(localized: "Open DailyAlarm to keep alarms going")
             )
             for request in requests {
-                _ = try await manager.schedule(id: UUID(), configuration: Self.configuration(for: request))
+                _ = try await manager.schedule(id: UUID(), configuration: Self.configuration(for: request, sound: sounds[request.alarmID] ?? .classic))
             }
             lastError = nil
         } catch {
@@ -74,7 +74,7 @@ final class RingScheduler {
         }
     }
 
-    nonisolated private static func configuration(for request: AlarmRequest) -> AlarmManager.AlarmConfiguration<DailyAlarmMetadata> {
+    nonisolated private static func configuration(for request: AlarmRequest, sound: AlarmSound) -> AlarmManager.AlarmConfiguration<DailyAlarmMetadata> {
         let alert = AlarmPresentation.Alert(
             title: LocalizedStringResource(stringLiteral: request.title),
             stopButton: AlarmButton(text: "Stop", textColor: .white, systemImageName: "stop.circle"),
@@ -88,7 +88,8 @@ final class RingScheduler {
                 presentation: AlarmPresentation(alert: alert),
                 metadata: DailyAlarmMetadata(),
                 tintColor: .orange
-            )
+            ),
+            sound: .named(sound.filename)
         )
     }
 }

@@ -29,6 +29,12 @@ export interface HolidayCalendar {
   years: HolidayYear[];
 }
 
+export const ALARM_SOUNDS = ["classic", "chime", "soft-bells", "digital", "rising"] as const;
+export type AlarmSound = (typeof ALARM_SOUNDS)[number];
+
+export const alarmSound = (stored: unknown): AlarmSound =>
+  ALARM_SOUNDS.find((sound) => sound === stored) ?? "classic";
+
 export interface Alarm {
   id: string;
   hour: number;
@@ -44,6 +50,7 @@ export interface Alarm {
   daysOff: LocalDate[];
   /** For a One-time Alarm: the date it rings on, pinned when saved. */
   oneTimeDate?: LocalDate;
+  sound?: AlarmSound;
 }
 
 export type Decision =

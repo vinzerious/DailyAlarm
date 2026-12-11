@@ -1,3 +1,4 @@
+import AVFAudio
 import DailyAlarmCore
 import SwiftData
 import SwiftUI
@@ -13,6 +14,8 @@ struct AlarmEditorView: View {
     @State private var repeatDays: Set<Weekday>
     @State private var label: String
     @State private var calendarID: HolidayCalendarID
+    @State private var sound: AlarmSound
+    @State private var preview: AVAudioPlayer?
 
     init(record: AlarmRecord?) {
         self.record = record
@@ -22,6 +25,7 @@ struct AlarmEditorView: View {
         _repeatDays = State(initialValue: record?.repeatDays ?? Weekday.workdays)
         _label = State(initialValue: record?.label ?? "")
         _calendarID = State(initialValue: record?.calendarID ?? .thaiGovernment)
+        _sound = State(initialValue: record?.sound ?? .classic)
     }
 
     var body: some View {
@@ -52,6 +56,15 @@ struct AlarmEditorView: View {
                 }
 
                 Section {
+                    Picker("Sound", selection: $sound) {
+                        ForEach(AlarmSound.allCases, id: \.self) { option in
+                            Text(option.displayName).tag(option)
+                        }
+                    }
+                    .onChange(of: sound) { _, option in playPreview(option) }
+                }
+
+                Section {
                     TextField("Label", text: $label)
                 }
 
@@ -64,6 +77,7 @@ struct AlarmEditorView: View {
                     }
                 }
             }
+            .onDisappear { preview?.stop() }
             .navigationTitle(record == nil ? "Add Alarm" : "Edit Alarm")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -73,6 +87,13 @@ struct AlarmEditorView: View {
         }
     }
 
+    private func playPreview(_ sound: AlarmSound) {
+        preview?.stop()
+        guard let url = Bundle.main.url(forResource: sound.rawValue, withExtension: "wav") else { return }
+        preview = try? AVAudioPlayer(contentsOf: url)
+        preview?.play()
+    }
+
     private func save() {
         let target = record ?? AlarmRecord()
         let parts = Calendar.current.dateComponents([.hour, .minute], from: time)
@@ -80,9 +101,22 @@ struct AlarmEditorView: View {
         target.minute = parts.minute ?? 0
         target.repeatDays = repeatDays
         target.calendarID = calendarID
+        target.sound = sound
         target.label = label.trimmingCharacters(in: .whitespaces)
         target.pinOneTime()
         if record == nil { context.insert(target) }
         dismiss()
+    }
+}
+
+private extension AlarmSound {
+    var displayName: LocalizedStringResource {
+        switch self {
+        case .classic: "Classic"
+        case .chime: "Chime"
+        case .softBells: "Soft bells"
+        case .digital: "Digital"
+        case .rising: "Rising"
+        }
     }
 }

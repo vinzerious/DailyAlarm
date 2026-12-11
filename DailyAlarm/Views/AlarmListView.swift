@@ -72,7 +72,7 @@ struct AlarmListView: View {
             if state == .authorized { replan() }
         }
         // Re-plan on launch and whenever any Alarm or the holiday data changes.
-        .task(id: PlanInput(alarms: records.map(\.core), calendars: holidays.calendars)) {
+        .task(id: PlanInput(alarms: records.map(\.core), calendars: holidays.calendars, sounds: sounds)) {
             replan()
         }
         // On every foreground: refill the window (time has moved on) and look for holiday updates,
@@ -89,8 +89,12 @@ struct AlarmListView: View {
         }
     }
 
+    private var sounds: [UUID: AlarmSound] {
+        Dictionary(uniqueKeysWithValues: records.map { ($0.id, $0.sound) })
+    }
+
     private func replan() {
-        scheduler.replan(records.retiringSpentOneTimes(), calendars: holidays.calendars)
+        scheduler.replan(records.retiringSpentOneTimes(), calendars: holidays.calendars, sounds: sounds)
     }
 
     /// Calendar-years with no holiday data that an enabled Alarm will ring through.
@@ -113,6 +117,7 @@ private struct CalendarYear: Hashable {
 private struct PlanInput: Equatable {
     let alarms: [DailyAlarmCore.Alarm]
     let calendars: [HolidayCalendar]
+    let sounds: [UUID: AlarmSound]
 }
 
 private struct AlarmRow: View {

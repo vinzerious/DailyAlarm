@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import {
   type Alarm,
+  ALARM_SOUNDS,
+  alarmSound,
   HOLIDAY_CALENDAR_IDS,
   type HolidayCalendar,
   type HolidayCalendarID,
@@ -20,10 +22,12 @@ import {
   audioReady,
   notificationsSupported,
   notify,
+  previewTone,
   requestNotifications,
   setWakeLock,
   startTone,
   stopTone,
+  stopTonePreview,
   unlockAudio,
   wakeLockSupported,
 } from "./alerts";
@@ -123,7 +127,7 @@ export function App() {
   useEffect(() => {
     if (!ringing) return;
     const title = ringingAlarm?.label || t.alarm;
-    startTone();
+    startTone(alarmSound(ringingAlarm?.sound));
     document.title = `⏰ ${title}`;
     void notify(title, formatClock(ringing.date), ringKey!);
     return () => {
@@ -393,6 +397,7 @@ function AlarmEditor(props: {
   onDelete: () => void;
 }) {
   const [draft, setDraft] = useState(props.initial);
+  useEffect(() => stopTonePreview, []);
   const toggleDay = (d: Weekday) =>
     setDraft((a) => ({ ...a, repeatDays: a.repeatDays.includes(d) ? a.repeatDays.filter((x) => x !== d) : [...a.repeatDays, d] }));
 
@@ -435,6 +440,20 @@ function AlarmEditor(props: {
           </div>
           {draft.repeatDays.length === 0 && <p class="hint">{t.once}</p>}
         </fieldset>
+
+        <label class="field">
+          <span>{t.sound}</span>
+          <select
+            value={alarmSound(draft.sound)}
+            onChange={(event) => {
+              const sound = alarmSound(event.currentTarget.value);
+              setDraft((alarm) => ({ ...alarm, sound }));
+              previewTone(sound);
+            }}
+          >
+            {ALARM_SOUNDS.map((sound) => <option key={sound} value={sound}>{t.soundNames[sound]}</option>)}
+          </select>
+        </label>
 
         <label class="field">
           <span>{t.label}</span>

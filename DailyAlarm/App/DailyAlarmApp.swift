@@ -40,7 +40,8 @@ struct DailyAlarmApp: App {
     private func refreshInBackground() async {
         await holidays.refresh()
         let records = (try? container.mainContext.fetch(FetchDescriptor<AlarmRecord>())) ?? []
-        await scheduler.replan(records.retiringSpentOneTimes(), calendars: holidays.calendars).value
+        let sounds = Dictionary(uniqueKeysWithValues: records.map { ($0.id, $0.sound) })
+        await scheduler.replan(records.retiringSpentOneTimes(), calendars: holidays.calendars, sounds: sounds).value
         try? container.mainContext.save()
     }
 
