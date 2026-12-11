@@ -13,6 +13,24 @@ public struct AlarmRequest: Equatable, Sendable {
     }
 }
 
+/// AlarmKit returns system IDs and states during a replan. Reserve UUID version 8
+/// for snoozes so they can be recognized even after the app process restarts.
+public enum SnoozedRing {
+    public static func systemID() -> UUID {
+        var bytes = UUID().uuid
+        bytes.6 = (bytes.6 & 0x0f) | 0x80
+        return UUID(uuid: bytes)
+    }
+
+    public static func contains(systemID: UUID) -> Bool {
+        systemID.uuid.6 & 0xf0 == 0x80
+    }
+
+    public static func request(alarmID: UUID, title: String, now: Date) -> AlarmRequest {
+        AlarmRequest(alarmID: alarmID, date: now.addingTimeInterval(9 * 60), title: title)
+    }
+}
+
 /// Turns a plan into the alarms to schedule: only rings, in order, titled with the Alarm's label
 /// (or `defaultTitle`). The last one carries `lastRingNote`, because if the app never refills the
 /// window, alarms stop after it (ADR 0001).

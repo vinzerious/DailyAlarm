@@ -17,9 +17,11 @@ public func planRings(
         let holidays = calendars.first { $0.id == alarm.calendarID }
         for offset in 0...windowDays {
             let day = calendar.date(byAdding: .day, value: offset, to: startOfToday)!
+            let weekday = Weekday(rawValue: calendar.component(.weekday, from: day))
+            let time = alarm.time(on: weekday)
             guard
-                occurs(alarm, on: day, calendar: calendar),
-                let date = calendar.date(bySettingHour: alarm.hour, minute: alarm.minute, second: 0, of: day),
+                occurs(alarm, on: day, weekday: weekday, calendar: calendar),
+                let date = calendar.date(bySettingHour: time.hour, minute: time.minute, second: 0, of: day),
                 date > now, date < end
             else { continue }
             let localDate = LocalDate(day, in: calendar)
@@ -30,11 +32,11 @@ public func planRings(
     return rings.sorted { $0.date < $1.date }
 }
 
-private func occurs(_ alarm: Alarm, on day: Date, calendar: Calendar) -> Bool {
+private func occurs(_ alarm: Alarm, on day: Date, weekday: Weekday?, calendar: Calendar) -> Bool {
     if alarm.isOneTime {
         return alarm.oneTimeDate == LocalDate(day, in: calendar)
     }
-    guard let weekday = Weekday(rawValue: calendar.component(.weekday, from: day)) else { return false }
+    guard let weekday else { return false }
     return alarm.repeatDays.contains(weekday)
 }
 

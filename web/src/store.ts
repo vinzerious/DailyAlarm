@@ -1,6 +1,6 @@
 // Browser persistence: Alarms and cached holiday updates in localStorage; remote holiday updates.
 import bundledHolidays from "../../DailyAlarm/Resources/holidays.json?raw";
-import { type Alarm, HOLIDAY_CALENDAR_IDS, type HolidayCalendar, alarmSound, parseLocalDate } from "./core/domain";
+import { type Alarm, type AlarmTime, HOLIDAY_CALENDAR_IDS, type HolidayCalendar, WEEKDAYS, alarmSound, parseLocalDate, weekdayExceptions } from "./core/domain";
 import { decodeHolidayData, mergeHolidayData } from "./core/holidayData";
 import type { RingState } from "./core/ringer";
 
@@ -36,14 +36,34 @@ function write(key: string, value: unknown) {
 const isDateList = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((d) => typeof d === "string" && parseLocalDate(d) !== undefined);
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+const isHour = (value: unknown): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value >= 0 && value < 24;
+const isMinute = (value: unknown): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value >= 0 && value < 60;
+
+function loadWeekdayTimes(stored: unknown): Alarm["weekdayTimes"] {
+  if (!isRecord(stored)) return undefined;
+  const times: NonNullable<Alarm["weekdayTimes"]> = {};
+  for (const day of WEEKDAYS) {
+    const time = stored[day];
+    if (isRecord(time) && isHour(time.hour) && isMinute(time.minute)) {
+      const parsed: AlarmTime = { hour: time.hour, minute: time.minute };
+      times[day] = parsed;
+    }
+  }
+  return times;
+}
+
 /** Keeps only well-formed stored Alarms, so a corrupted or hand-edited entry cannot break planning. */
 function isAlarm(v: unknown): v is Alarm {
-  if (typeof v !== "object" || v === null) return false;
-  const a = v as Record<string, unknown>;
+  if (!isRecord(v)) return false;
+  const a = v;
   return (
     typeof a.id === "string" &&
-    Number.isInteger(a.hour) && (a.hour as number) >= 0 && (a.hour as number) < 24 &&
-    Number.isInteger(a.minute) && (a.minute as number) >= 0 && (a.minute as number) < 60 &&
+    isHour(a.hour) &&
+    isMinute(a.minute) &&
     Array.isArray(a.repeatDays) && a.repeatDays.every((d) => Number.isInteger(d) && d >= 1 && d <= 7) &&
     (a.label === undefined || typeof a.label === "string") &&
     (HOLIDAY_CALENDAR_IDS as readonly unknown[]).includes(a.calendarID) &&
@@ -56,9 +76,15 @@ function isAlarm(v: unknown): v is Alarm {
 
 export function loadAlarms(): Alarm[] {
   const stored = read(ALARMS_KEY);
-  return Array.isArray(stored)
-    ? stored.filter(isAlarm).map((alarm) => ({ ...alarm, sound: alarmSound(alarm.sound) }))
-    : [];
+  if (!Array.isArray(stored)) return [];
+  return stored.flatMap((entry: unknown) => {
+    if (!isRecord(entry)) return [];
+    const { weekdayTimes, sound, ...saved } = entry;
+    if (!isAlarm(saved)) return [];
+    const alarm = { ...saved, sound: alarmSound(sound) };
+    const exceptions = weekdayExceptions({ ...alarm, weekdayTimes: loadWeekdayTimes(weekdayTimes) });
+    return [Object.keys(exceptions).length ? { ...alarm, weekdayTimes: exceptions } : alarm];
+  });
 }
 
 export const saveAlarms = (alarms: Alarm[]) => write(ALARMS_KEY, alarms);

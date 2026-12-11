@@ -147,16 +147,17 @@
         }
       }
     },
-    "Digital" : {
+    "Different time on some days" : {
       "localizations" : {
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ดิจิทัล"
+            "value" : "ตั้งเวลาแตกต่างกันในบางวัน"
           }
         }
       }
     },
+    "Digital" : { "localizations" : { "th" : { "stringUnit" : { "state" : "translated", "value" : "ดิจิทัล" } } } },
     "Edit" : {
       "localizations" : {
         "th" : {

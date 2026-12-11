@@ -96,6 +96,20 @@ public struct HolidayCalendar: Hashable, Codable, Sendable {
     }
 }
 
+public struct AlarmTime: Hashable, Codable, Sendable {
+    public let hour: Int
+    public let minute: Int
+
+    public init(hour: Int, minute: Int) {
+        self.hour = hour
+        self.minute = minute
+    }
+
+    public var isValid: Bool {
+        (0..<24).contains(hour) && (0..<60).contains(minute)
+    }
+}
+
 public struct Alarm: Hashable, Codable, Sendable, Identifiable {
     public var id: UUID
     public var hour: Int
@@ -110,6 +124,23 @@ public struct Alarm: Hashable, Codable, Sendable, Identifiable {
     public var daysOff: Set<LocalDate>
     /// For a One-time Alarm (no Repeat Days): the date it rings on, pinned when saved.
     public var oneTimeDate: LocalDate?
+
+    public var weekdayTimes: [Weekday: AlarmTime]?
+
+    public var mainTime: AlarmTime { AlarmTime(hour: hour, minute: minute) }
+
+    public var weekdayExceptions: [Weekday: AlarmTime] {
+        (weekdayTimes ?? [:]).filter { day, time in
+            repeatDays.contains(day) && time.isValid && time != mainTime
+        }
+    }
+
+    public func time(on weekday: Weekday?) -> AlarmTime {
+        if let weekday, repeatDays.contains(weekday), let time = weekdayTimes?[weekday], time.isValid {
+            return time
+        }
+        return mainTime
+    }
 
     public var isOneTime: Bool { repeatDays.isEmpty }
 
@@ -131,8 +162,10 @@ public struct Alarm: Hashable, Codable, Sendable, Identifiable {
     public init(
         id: UUID, hour: Int, minute: Int, repeatDays: Set<Weekday>, label: String?,
         calendarID: HolidayCalendarID, isEnabled: Bool,
-        overrides: Set<LocalDate> = [], daysOff: Set<LocalDate> = [], oneTimeDate: LocalDate? = nil
+        overrides: Set<LocalDate> = [], daysOff: Set<LocalDate> = [], oneTimeDate: LocalDate? = nil,
+        weekdayTimes: [Weekday: AlarmTime]? = nil
     ) {
+        self.weekdayTimes = weekdayTimes
         self.oneTimeDate = oneTimeDate
         self.id = id
         self.hour = hour
