@@ -44,7 +44,7 @@ private struct OccurrenceRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text(ring.date, format: .dateTime.weekday(.wide).day().month())
+                Text(ring.date, format: .dateTime.weekday(.wide).day().month().hour().minute())
                 Spacer()
                 Image(systemName: ring.decision.rings ? "bell.fill" : "bell.slash")
                     .foregroundStyle(ring.decision.rings ? Color.accentColor : .secondary)

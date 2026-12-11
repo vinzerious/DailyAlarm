@@ -142,6 +142,8 @@ private struct AlarmRow: View {
     let next: PlannedRing?
 
     var body: some View {
+        let exceptions = record.core.weekdayExceptions.sorted { $0.key < $1.key }
+        let names = Calendar.current.shortWeekdaySymbols
         Toggle(isOn: Binding(
             get: { record.isEnabled },
             set: { on in
@@ -156,6 +158,13 @@ private struct AlarmRow: View {
                     .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                if !exceptions.isEmpty {
+                    Text(exceptions.map { day, time in
+                        "\(names[day.rawValue - 1]) \(String(format: "%02d:%02d", time.hour, time.minute))"
+                    }.joined(separator: " · "))
+                    .font(.footnote.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                }
                 if let next {
                     Text("Next: \(next.date.formatted(.dateTime.weekday(.abbreviated).day().month()))")
                         .font(.footnote)
