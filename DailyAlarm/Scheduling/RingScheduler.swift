@@ -56,13 +56,26 @@ final class RingScheduler {
         let pass = Task {
             await previous?.value
             let manager = AlarmManager.shared
-            guard try manager.alarms.contains(where: { $0.id == systemID && $0.state == .alerting }) else {
-                return
-            }
             do {
-                try manager.stop(id: systemID)
+                guard try manager.alarms.contains(where: { $0.id == systemID && $0.state == .alerting }) else {
+                    return
+                }
                 let newID = SnoozedRing.systemID()
-                _ = try await manager.schedule(id: newID, configuration: Self.configuration(for: request, systemID: newID))
+                do {
+                    _ = try await manager.schedule(id: newID, configuration: Self.configuration(for: request, systemID: newID))
+                } catch AlarmManager.AlarmError.maximumLimitReached {
+                    // Free the alert's slot if the rolling window has filled AlarmKit's capacity.
+                    try manager.stop(id: systemID)
+                    _ = try await manager.schedule(id: newID, configuration: Self.configuration(for: request, systemID: newID))
+                    return
+                }
+                do {
+                    try manager.stop(id: systemID)
+                } catch {
+                    // Stop may have been tapped while the replacement was being scheduled.
+                    try manager.cancel(id: newID)
+                    throw error
+                }
             } catch {
                 lastError = error
                 throw error
