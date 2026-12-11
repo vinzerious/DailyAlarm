@@ -6,6 +6,7 @@ import {
   type LocalDate,
   type PlannedRing,
   type Weekday,
+  WEEKDAYS,
   covers,
   holidayOn,
   isOneTime,
@@ -40,8 +41,10 @@ export function planRings(
     const holidays = calendars.find((c) => c.id === alarm.calendarID);
     for (let offset = 0; offset <= windowDays; offset++) {
       const day = addDays(today, offset);
-      if (!occurs(alarm, day)) continue;
-      const date = atTime(day, alarm.hour, alarm.minute);
+      const weekday = WEEKDAYS[day.getDay()];
+      if (weekday === undefined || !occurs(alarm, day, weekday)) continue;
+      const time = isOneTime(alarm) ? alarm : alarm.weekdayTimes?.[weekday] ?? alarm;
+      const date = atTime(day, time.hour, time.minute);
       if (date <= now || date >= end) continue;
       const local = localDate(day);
       plan.push({ alarmID: alarm.id, localDate: local, date, decision: decide(alarm, local, holidays) });
@@ -50,9 +53,9 @@ export function planRings(
   return plan.sort((a, b) => a.date.getTime() - b.date.getTime());
 }
 
-function occurs(alarm: Alarm, day: Date): boolean {
+function occurs(alarm: Alarm, day: Date, weekday: Weekday): boolean {
   if (isOneTime(alarm)) return alarm.oneTimeDate === localDate(day);
-  return alarm.repeatDays.includes((day.getDay() + 1) as Weekday);
+  return alarm.repeatDays.includes(weekday);
 }
 
 /**

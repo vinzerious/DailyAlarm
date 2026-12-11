@@ -29,10 +29,13 @@ export interface HolidayCalendar {
   years: HolidayYear[];
 }
 
-export interface Alarm {
-  id: string;
+export interface AlarmTime {
   hour: number;
   minute: number;
+}
+
+export interface Alarm extends AlarmTime {
+  id: string;
   /** Empty means a One-time Alarm. */
   repeatDays: Weekday[];
   label?: string;
@@ -44,6 +47,16 @@ export interface Alarm {
   daysOff: LocalDate[];
   /** For a One-time Alarm: the date it rings on, pinned when saved. */
   oneTimeDate?: LocalDate;
+  weekdayTimes?: Partial<Record<Weekday, AlarmTime>>;
+}
+
+export function weekdayExceptions(alarm: Alarm): Partial<Record<Weekday, AlarmTime>> {
+  const times: Partial<Record<Weekday, AlarmTime>> = {};
+  for (const day of alarm.repeatDays) {
+    const time = alarm.weekdayTimes?.[day];
+    if (time && (time.hour !== alarm.hour || time.minute !== alarm.minute)) times[day] = time;
+  }
+  return times;
 }
 
 export type Decision =

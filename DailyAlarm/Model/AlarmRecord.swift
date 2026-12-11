@@ -28,6 +28,7 @@ final class AlarmRecord {
     var dayOffDates: [String] = []
     /// One-time Alarm's pinned date as `yyyy-MM-dd`.
     var oneTimeDateValue: String?
+    var weekdayTimesData: Data?
 
     init(hour: Int = 7, minute: Int = 0, repeatDays: Set<Weekday> = Weekday.workdays) {
         self.id = UUID()
@@ -60,13 +61,28 @@ final class AlarmRecord {
         set { dayOffDates = newValue.sorted().map(\.description) }
     }
 
+    var weekdayTimes: [Weekday: AlarmTime] {
+        get {
+            guard let weekdayTimesData else { return [:] }
+            return (try? JSONDecoder().decode([Weekday: AlarmTime].self, from: weekdayTimesData)) ?? [:]
+        }
+        set {
+            let main = AlarmTime(hour: hour, minute: minute)
+            let exceptions = newValue.filter { day, time in
+                repeatDays.contains(day) && time.isValid && time != main
+            }
+            weekdayTimesData = exceptions.isEmpty ? nil : try? JSONEncoder().encode(exceptions)
+        }
+    }
+
     var core: DailyAlarmCore.Alarm {
         DailyAlarmCore.Alarm(
             id: id, hour: hour, minute: minute, repeatDays: repeatDays,
             label: label?.isEmpty == true ? nil : label,
             calendarID: calendarID, isEnabled: isEnabled,
             overrides: overrides, daysOff: daysOff,
-            oneTimeDate: oneTimeDateValue.flatMap(LocalDate.init(iso:))
+            oneTimeDate: oneTimeDateValue.flatMap(LocalDate.init(iso:)),
+            weekdayTimes: weekdayTimes
         )
     }
 
