@@ -28,6 +28,12 @@ final class AlarmRecord {
     var dayOffDates: [String] = []
     /// One-time Alarm's pinned date as `yyyy-MM-dd`.
     var oneTimeDateValue: String?
+    var soundValue: String?
+
+    var sound: AlarmSound {
+        get { AlarmSound(storedValue: soundValue) }
+        set { soundValue = newValue.rawValue }
+    }
     var weekdayTimesData: Data?
 
     init(hour: Int = 7, minute: Int = 0, repeatDays: Set<Weekday> = Weekday.workdays) {

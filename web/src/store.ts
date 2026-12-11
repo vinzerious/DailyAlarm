@@ -1,6 +1,6 @@
 // Browser persistence: Alarms and cached holiday updates in localStorage; remote holiday updates.
 import bundledHolidays from "../../DailyAlarm/Resources/holidays.json?raw";
-import { type Alarm, type AlarmTime, HOLIDAY_CALENDAR_IDS, type HolidayCalendar, WEEKDAYS, parseLocalDate, weekdayExceptions } from "./core/domain";
+import { type Alarm, type AlarmTime, HOLIDAY_CALENDAR_IDS, type HolidayCalendar, WEEKDAYS, alarmSound, parseLocalDate, weekdayExceptions } from "./core/domain";
 import { decodeHolidayData, mergeHolidayData } from "./core/holidayData";
 import type { RingState } from "./core/ringer";
 
@@ -79,8 +79,9 @@ export function loadAlarms(): Alarm[] {
   if (!Array.isArray(stored)) return [];
   return stored.flatMap((entry: unknown) => {
     if (!isRecord(entry)) return [];
-    const { weekdayTimes, ...alarm } = entry;
-    if (!isAlarm(alarm)) return [];
+    const { weekdayTimes, sound, ...saved } = entry;
+    if (!isAlarm(saved)) return [];
+    const alarm = { ...saved, sound: alarmSound(sound) };
     const exceptions = weekdayExceptions({ ...alarm, weekdayTimes: loadWeekdayTimes(weekdayTimes) });
     return [Object.keys(exceptions).length ? { ...alarm, weekdayTimes: exceptions } : alarm];
   });

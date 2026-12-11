@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import {
   type Alarm,
+  ALARM_SOUNDS,
+  alarmSound,
   type AlarmTime,
   HOLIDAY_CALENDAR_IDS,
   type HolidayCalendar,
@@ -22,14 +24,16 @@ import {
   audioReady,
   notificationsSupported,
   notify,
+  previewTone,
   requestNotifications,
   setWakeLock,
   startTone,
   stopTone,
+  stopTonePreview,
   unlockAudio,
   wakeLockSupported,
 } from "./alerts";
-import { formatClock, formatDay, formatTime, formatYear, holidayName, t, weekdayName } from "./i18n";
+import { formatClock, formatDay, formatTime, formatYear, holidayName, soundName, t, weekdayName } from "./i18n";
 import * as store from "./store";
 
 /** Remote holiday updates are checked at most this often. */
@@ -125,7 +129,7 @@ export function App() {
   useEffect(() => {
     if (!ringing) return;
     const title = ringingAlarm?.label || t.alarm;
-    startTone();
+    startTone(alarmSound(ringingAlarm?.sound));
     document.title = `⏰ ${title}`;
     void notify(title, formatClock(ringing.date), ringKey!);
     return () => {
@@ -411,6 +415,7 @@ function AlarmEditor(props: {
   onDelete: () => void;
 }) {
   const [draft, setDraft] = useState(props.initial);
+  useEffect(() => stopTonePreview, []);
   const [usesWeekdayTimes, setUsesWeekdayTimes] = useState(() => Object.keys(weekdayExceptions(props.initial)).length > 0);
 
   function toggleDay(day: Weekday) {
@@ -497,6 +502,20 @@ function AlarmEditor(props: {
             })}
           </div>
         )}
+
+        <label class="field">
+          <span>{t.sound}</span>
+          <select
+            value={alarmSound(draft.sound)}
+            onChange={(event) => {
+              const sound = alarmSound(event.currentTarget.value);
+              setDraft((alarm) => ({ ...alarm, sound }));
+              previewTone(sound);
+            }}
+          >
+            {ALARM_SOUNDS.map((sound) => <option key={sound} value={sound}>{soundName(sound)}</option>)}
+          </select>
+        </label>
 
         <label class="field">
           <span>{t.label}</span>

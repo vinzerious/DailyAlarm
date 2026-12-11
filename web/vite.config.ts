@@ -2,9 +2,13 @@
 import { defineConfig, type Plugin } from "vite";
 import preact from "@preact/preset-vite";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
-const PUBLIC_FILES = ["manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
+const PUBLIC_FILES = [
+  "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
+  ...readdirSync(new URL("./public/sounds", import.meta.url)).filter((file) => file.endsWith(".wav")).sort()
+    .map((file) => `sounds/${file}`),
+];
 
 /**
  * Emits `sw.js`: precaches every built file (the app shell) so the app opens offline,

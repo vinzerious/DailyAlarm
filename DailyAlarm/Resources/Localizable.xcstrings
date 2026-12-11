@@ -107,6 +107,26 @@
         }
       }
     },
+    "Chime" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เสียงระฆัง"
+          }
+        }
+      }
+    },
+    "Classic" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คลาสสิก"
+          }
+        }
+      }
+    },
     "Day Off" : {
       "localizations" : {
         "th" : {
@@ -137,6 +157,7 @@
         }
       }
     },
+    "Digital" : { "localizations" : { "th" : { "stringUnit" : { "state" : "translated", "value" : "ดิจิทัล" } } } },
     "Edit" : {
       "localizations" : {
         "th" : {
@@ -287,12 +308,42 @@
         }
       }
     },
+    "Rising" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เสียงไต่ระดับ"
+          }
+        }
+      }
+    },
     "Snooze" : {
       "localizations" : {
         "th" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "เลื่อนปลุก"
+          }
+        }
+      }
+    },
+    "Soft bells" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ระฆังเบา"
+          }
+        }
+      }
+    },
+    "Sound" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เสียงปลุก"
           }
         }
       }

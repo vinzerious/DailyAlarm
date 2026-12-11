@@ -1,12 +1,13 @@
 // Browser side effects for ringing: alarm tone (Web Audio), system notification, screen wake lock.
 
-let audio: AudioContext | undefined;
-let toneTimer: number | undefined;
+import type { AlarmSound } from "./core/domain";
 
-/**
- * Browsers only allow sound after a user gesture. Call from any tap/click; once the context is
- * running it stays usable for alarms later, even without a fresh gesture.
- */
+let audio: AudioContext | undefined;
+const buffers = new Map<AlarmSound, Promise<AudioBuffer>>();
+let ringing: AbortController | undefined;
+let preview: AbortController | undefined;
+
+/** Unlock audio from user input. A ring restored after a reload waits for this gesture. */
 export function unlockAudio() {
   audio ??= new AudioContext();
   if (audio.state === "suspended") void audio.resume();
@@ -14,39 +15,73 @@ export function unlockAudio() {
 
 export const audioReady = () => audio?.state === "running";
 
-/**
- * Loops a two-tone beep pattern until `stopTone`. If sound is still locked (e.g. a ring restored
- * after a reload), the loop waits silently and becomes audible on the next tap via `unlockAudio`.
- */
-export function startTone() {
+async function loadSound(context: AudioContext, sound: AlarmSound): Promise<AudioBuffer> {
+  const cached = buffers.get(sound);
+  if (cached) return cached;
+  const decoded = fetch(`${import.meta.env.BASE_URL}sounds/${sound}.wav`).then(async (response) => {
+    if (!response.ok) throw new Error(`Alarm sound unavailable: ${sound}`);
+    return context.decodeAudioData(await response.arrayBuffer());
+  });
+  buffers.set(sound, decoded);
+  try {
+    return await decoded;
+  } catch (error) {
+    buffers.delete(sound);
+    throw error;
+  }
+}
+
+async function playSound(sound: AlarmSound, loop: boolean, signal: AbortSignal) {
+  const context = (audio ??= new AudioContext());
+  try {
+    const buffer = await loadSound(context, sound);
+    if (signal.aborted) return;
+
+    const source = context.createBufferSource();
+    const volume = context.createGain();
+    source.buffer = buffer;
+    source.loop = loop;
+    source.connect(volume).connect(context.destination);
+    const start = context.currentTime;
+    volume.gain.setValueAtTime(loop ? 0.1 : 1, start);
+    if (loop) volume.gain.linearRampToValueAtTime(1, start + 60);
+
+    const stop = () => source.stop();
+    signal.addEventListener("abort", stop, { once: true });
+    source.onended = () => {
+      signal.removeEventListener("abort", stop);
+      source.disconnect();
+      volume.disconnect();
+    };
+    source.start(start);
+  } catch (error) {
+    if (!signal.aborted) console.warn("Couldn't play alarm sound:", error);
+  }
+}
+
+export function startTone(sound: AlarmSound) {
   stopTone();
-  const ctx = (audio ??= new AudioContext());
-  if (ctx.state === "suspended") void ctx.resume();
-  const burst = () => {
-    // A suspended context does not advance time; scheduling then would play every queued beep at once.
-    if (ctx.state !== "running") return;
-    const start = ctx.currentTime + 0.05;
-    for (let i = 0; i < 4; i++) {
-      const at = start + i * 0.22;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "square";
-      osc.frequency.value = i % 2 === 0 ? 880 : 1175;
-      gain.gain.setValueAtTime(0.0001, at);
-      gain.gain.exponentialRampToValueAtTime(0.35, at + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.18);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(at);
-      osc.stop(at + 0.2);
-    }
-  };
-  burst();
-  toneTimer = window.setInterval(burst, 1400);
+  stopTonePreview();
+  ringing = new AbortController();
+  void playSound(sound, true, ringing.signal);
 }
 
 export function stopTone() {
-  if (toneTimer !== undefined) window.clearInterval(toneTimer);
-  toneTimer = undefined;
+  ringing?.abort();
+  ringing = undefined;
+}
+
+export function previewTone(sound: AlarmSound) {
+  if (ringing) return;
+  stopTonePreview();
+  unlockAudio();
+  preview = new AbortController();
+  void playSound(sound, false, preview.signal);
+}
+
+export function stopTonePreview() {
+  preview?.abort();
+  preview = undefined;
 }
 
 // --- Notifications ----------------------------------------------------------------------
