@@ -126,6 +126,7 @@ public struct Alarm: Hashable, Codable, Sendable, Identifiable {
     public var oneTimeDate: LocalDate?
 
     public var weekdayTimes: [Weekday: AlarmTime]?
+    public var requiresMathDismissal: Bool?
 
     public var mainTime: AlarmTime { AlarmTime(hour: hour, minute: minute) }
 
@@ -163,9 +164,10 @@ public struct Alarm: Hashable, Codable, Sendable, Identifiable {
         id: UUID, hour: Int, minute: Int, repeatDays: Set<Weekday>, label: String?,
         calendarID: HolidayCalendarID, isEnabled: Bool,
         overrides: Set<LocalDate> = [], daysOff: Set<LocalDate> = [], oneTimeDate: LocalDate? = nil,
-        weekdayTimes: [Weekday: AlarmTime]? = nil
+        weekdayTimes: [Weekday: AlarmTime]? = nil, requiresMathDismissal: Bool? = nil
     ) {
         self.weekdayTimes = weekdayTimes
+        self.requiresMathDismissal = requiresMathDismissal
         self.oneTimeDate = oneTimeDate
         self.id = id
         self.hour = hour

@@ -7,6 +7,12 @@ import SwiftUI
 
 struct DailyAlarmMetadata: AlarmMetadata {}
 
+struct MathDismissalRing: Identifiable {
+    let id: UUID
+    let alarmID: UUID
+    let title: String
+}
+
 /// Thin AlarmKit adapter: turns planned rings into fixed-date system alarms (ADR 0001).
 @MainActor
 @Observable
@@ -15,6 +21,7 @@ final class RingScheduler {
 
     private(set) var lastError: (any Error)?
     private(set) var authorizationState = AlarmManager.shared.authorizationState
+    private(set) var mathDismissal: MathDismissalRing?
     private var pending: Task<Void, Never>?
 
     /// Shows the system prompt. Call only after the user has seen the permission explanation.
@@ -40,17 +47,18 @@ final class RingScheduler {
     @discardableResult
     func replan(_ alarms: [DailyAlarmCore.Alarm], calendars: [HolidayCalendar]) -> Task<Void, Never> {
         let labels = Dictionary(uniqueKeysWithValues: alarms.map { ($0.id, $0.label) })
+        let mathAlarmIDs = Set(alarms.filter { $0.requiresMathDismissal == true }.map(\.id))
         let previous = pending
         let pass = Task {
             await previous?.value
             let plan = planRings(alarms: alarms, calendars: calendars, now: .now, calendar: .current)
-            await self.apply(plan, labels: labels)
+            await self.apply(plan, labels: labels, mathAlarmIDs: mathAlarmIDs)
         }
         pending = pass
         return pass
     }
 
-    func snooze(systemID: UUID, alarmID: UUID, title: String) async throws {
+    func snooze(systemID: UUID, alarmID: UUID, title: String, requiresMath: Bool = false) async throws {
         let request = SnoozedRing.request(alarmID: alarmID, title: title, now: .now)
         let previous = pending
         let pass = Task {
@@ -62,11 +70,11 @@ final class RingScheduler {
                 }
                 let newID = SnoozedRing.systemID()
                 do {
-                    _ = try await manager.schedule(id: newID, configuration: Self.configuration(for: request, systemID: newID))
+                    _ = try await manager.schedule(id: newID, configuration: Self.configuration(for: request, systemID: newID, requiresMath: requiresMath))
                 } catch AlarmManager.AlarmError.maximumLimitReached {
                     // Free the alert's slot if the rolling window has filled AlarmKit's capacity.
                     try manager.stop(id: systemID)
-                    _ = try await manager.schedule(id: newID, configuration: Self.configuration(for: request, systemID: newID))
+                    _ = try await manager.schedule(id: newID, configuration: Self.configuration(for: request, systemID: newID, requiresMath: requiresMath))
                     return
                 }
                 do {
@@ -85,7 +93,37 @@ final class RingScheduler {
         try await pass.value
     }
 
-    private func apply(_ plan: [PlannedRing], labels: [UUID: String?]) async {
+    func openMathDismissal(_ ring: MathDismissalRing) {
+        guard isAlerting(ring.id) else { return }
+        mathDismissal = ring
+    }
+
+    func closeMathDismissal() {
+        mathDismissal = nil
+    }
+
+    func stopMathDismissal(_ ring: MathDismissalRing) throws {
+        if isAlerting(ring.id) { try AlarmManager.shared.stop(id: ring.id) }
+        if mathDismissal?.id == ring.id { closeMathDismissal() }
+    }
+
+    func observeMathDismissal(_ ring: MathDismissalRing) async {
+        if !isAlerting(ring.id) {
+            if mathDismissal?.id == ring.id { closeMathDismissal() }
+            return
+        }
+        for await alarms in AlarmManager.shared.alarmUpdates {
+            guard !alarms.contains(where: { $0.id == ring.id && $0.state == .alerting }) else { continue }
+            if mathDismissal?.id == ring.id { closeMathDismissal() }
+            return
+        }
+    }
+
+    private func isAlerting(_ id: UUID) -> Bool {
+        (try? AlarmManager.shared.alarms.contains { $0.id == id && $0.state == .alerting }) == true
+    }
+
+    private func apply(_ plan: [PlannedRing], labels: [UUID: String?], mathAlarmIDs: Set<UUID>) async {
         let manager = AlarmManager.shared
         // Authorization is requested by the permission explanation screen, never from here.
         // The list view shows its own permission banner for this case.
@@ -104,7 +142,7 @@ final class RingScheduler {
             )
             for request in requests where request.date > .now {
                 let id = UUID()
-                _ = try await manager.schedule(id: id, configuration: Self.configuration(for: request, systemID: id))
+                _ = try await manager.schedule(id: id, configuration: Self.configuration(for: request, systemID: id, requiresMath: mathAlarmIDs.contains(request.alarmID)))
             }
             lastError = nil
         } catch {
@@ -113,10 +151,15 @@ final class RingScheduler {
     }
 
     nonisolated private static func configuration(
-        for request: AlarmRequest, systemID: UUID
+        for request: AlarmRequest, systemID: UUID, requiresMath: Bool
     ) -> AlarmManager.AlarmConfiguration<DailyAlarmMetadata> {
         let title = LocalizedStringResource(stringLiteral: request.title)
-        let snooze = AlarmButton(text: "Snooze", textColor: .white, systemImageName: "zzz")
+        let snooze = requiresMath
+            ? AlarmButton(text: "Open to dismiss", textColor: .white, systemImageName: "plus.forwardslash.minus")
+            : AlarmButton(text: "Snooze", textColor: .white, systemImageName: "zzz")
+        let intent: any LiveActivityIntent = requiresMath
+            ? OpenMathDismissalIntent(systemID: systemID, request: request)
+            : SnoozeAlarmIntent(systemID: systemID, request: request)
         let alert: AlarmPresentation.Alert
         if #available(iOS 26.1, *) {
             alert = AlarmPresentation.Alert(title: title, secondaryButton: snooze, secondaryButtonBehavior: .custom)
@@ -130,7 +173,7 @@ final class RingScheduler {
                 metadata: DailyAlarmMetadata(),
                 tintColor: .orange
             ),
-            secondaryIntent: SnoozeAlarmIntent(systemID: systemID, request: request)
+            secondaryIntent: intent
         )
     }
 
@@ -165,6 +208,32 @@ struct SnoozeAlarmIntent: LiveActivityIntent {
     func perform() async throws -> some IntentResult {
         if let systemID = UUID(uuidString: systemID), let alarmID = UUID(uuidString: alarmID) {
             try await RingScheduler.shared.snooze(systemID: systemID, alarmID: alarmID, title: alarmTitle)
+        }
+        return .result()
+    }
+}
+
+struct OpenMathDismissalIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "Open to dismiss"
+    static let isDiscoverable = false
+    static let supportedModes: IntentModes = .foreground(.immediate)
+
+    @Parameter(title: "System alarm ID") var systemID: String
+    @Parameter(title: "Alarm ID") var alarmID: String
+    @Parameter(title: "Alarm title") var alarmTitle: String
+
+    init() {}
+
+    init(systemID: UUID, request: AlarmRequest) {
+        self.systemID = systemID.uuidString
+        self.alarmID = request.alarmID.uuidString
+        self.alarmTitle = request.title
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        if let systemID = UUID(uuidString: systemID), let alarmID = UUID(uuidString: alarmID) {
+            RingScheduler.shared.openMathDismissal(MathDismissalRing(id: systemID, alarmID: alarmID, title: alarmTitle))
         }
         return .result()
     }

@@ -339,6 +339,19 @@ button { cursor: pointer; }
 .ring-stop { background: #ff8a4c; color: #1c1d20; }
 .ring-snooze { background: rgb(255 255 255 / 0.14); color: #fff; }
 
+.ring-math, .ring-math label { display: grid; gap: 10px; }
+.ring-math input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+  background: #151515;
+  color: #fff;
+}
+.ring-math p { margin: 0; }
+.ring-math button:disabled { opacity: 0.65; cursor: default; }
+
 @keyframes pulse {
   from { transform: scale(0.6); opacity: 1; }
   to { transform: scale(1.4); opacity: 0; }

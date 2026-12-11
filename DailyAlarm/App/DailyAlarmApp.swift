@@ -24,6 +24,13 @@ struct DailyAlarmApp: App {
             AlarmListView()
                 .environment(scheduler)
                 .environment(holidays)
+                .sheet(item: Binding(
+                    get: { scheduler.mathDismissal },
+                    set: { if $0 == nil { scheduler.closeMathDismissal() } }
+                )) { ring in
+                    MathDismissalView(ring: ring)
+                        .environment(scheduler)
+                }
         }
         .modelContainer(container)
         .onChange(of: scenePhase) { _, phase in

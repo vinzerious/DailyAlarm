@@ -12,6 +12,7 @@ struct AlarmEditorView: View {
     @State private var time: Date
     @State private var repeatDays: Set<Weekday>
     @State private var label: String
+    @State private var requiresMathDismissal: Bool
     @State private var calendarID: HolidayCalendarID
     @State private var usesWeekdayTimes: Bool
     @State private var weekdayTimes: [Weekday: AlarmTime]
@@ -21,6 +22,7 @@ struct AlarmEditorView: View {
         let hour = record?.hour ?? 7
         let minute = record?.minute ?? 0
         _time = State(initialValue: Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: .now) ?? .now)
+        _requiresMathDismissal = State(initialValue: record?.requiresMathDismissal == true)
         _repeatDays = State(initialValue: record?.repeatDays ?? Weekday.workdays)
         let exceptions = record?.core.weekdayExceptions ?? [:]
         _weekdayTimes = State(initialValue: exceptions)
@@ -84,6 +86,7 @@ struct AlarmEditorView: View {
 
                 Section {
                     TextField("Label", text: $label)
+                    Toggle("Solve a sum to stop", isOn: $requiresMathDismissal)
                 }
 
                 if let record {
@@ -129,6 +132,7 @@ struct AlarmEditorView: View {
         target.repeatDays = repeatDays
         target.weekdayTimes = usesWeekdayTimes ? weekdayTimes : [:]
         target.calendarID = calendarID
+        target.requiresMathDismissal = requiresMathDismissal
         target.label = label.trimmingCharacters(in: .whitespaces)
         target.pinOneTime()
         if record == nil { context.insert(target) }

@@ -79,8 +79,9 @@ export function loadAlarms(): Alarm[] {
   if (!Array.isArray(stored)) return [];
   return stored.flatMap((entry: unknown) => {
     if (!isRecord(entry)) return [];
-    const { weekdayTimes, ...alarm } = entry;
-    if (!isAlarm(alarm)) return [];
+    const { weekdayTimes, requiresMathDismissal, ...saved } = entry;
+    if (!isAlarm(saved)) return [];
+    const alarm = requiresMathDismissal === true ? { ...saved, requiresMathDismissal } : saved;
     const exceptions = weekdayExceptions({ ...alarm, weekdayTimes: loadWeekdayTimes(weekdayTimes) });
     return [Object.keys(exceptions).length ? { ...alarm, weekdayTimes: exceptions } : alarm];
   });
