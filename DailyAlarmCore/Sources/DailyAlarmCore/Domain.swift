@@ -110,6 +110,32 @@ public struct AlarmTime: Hashable, Codable, Sendable {
     }
 }
 
+public struct ShiftRotation: Hashable, Codable, Sendable {
+    public let daysOn: Int
+    public let daysOff: Int
+    public let firstDay: LocalDate
+
+    public init(daysOn: Int, daysOff: Int, firstDay: LocalDate) {
+        self.daysOn = daysOn
+        self.daysOff = daysOff
+        self.firstDay = firstDay
+    }
+
+    public var isValid: Bool {
+        (1...14).contains(daysOn) && (1...14).contains(daysOff)
+    }
+
+    public func includes(_ date: LocalDate) -> Bool {
+        guard isValid, date >= firstDay else { return false }
+        // Compare civil days independently of daylight-saving changes.
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        guard let start = firstDay.startOfDay(in: calendar), let end = date.startOfDay(in: calendar),
+              let elapsed = calendar.dateComponents([.day], from: start, to: end).day else { return false }
+        return elapsed % (daysOn + daysOff) < daysOn
+    }
+}
+
 public struct Alarm: Hashable, Codable, Sendable, Identifiable {
     public var id: UUID
     public var hour: Int
@@ -126,23 +152,25 @@ public struct Alarm: Hashable, Codable, Sendable, Identifiable {
     public var oneTimeDate: LocalDate?
 
     public var weekdayTimes: [Weekday: AlarmTime]?
+    public var rotation: ShiftRotation?
 
     public var mainTime: AlarmTime { AlarmTime(hour: hour, minute: minute) }
 
     public var weekdayExceptions: [Weekday: AlarmTime] {
-        (weekdayTimes ?? [:]).filter { day, time in
+        guard rotation == nil else { return [:] }
+        return (weekdayTimes ?? [:]).filter { day, time in
             repeatDays.contains(day) && time.isValid && time != mainTime
         }
     }
 
     public func time(on weekday: Weekday?) -> AlarmTime {
-        if let weekday, repeatDays.contains(weekday), let time = weekdayTimes?[weekday], time.isValid {
+        if rotation == nil, let weekday, repeatDays.contains(weekday), let time = weekdayTimes?[weekday], time.isValid {
             return time
         }
         return mainTime
     }
 
-    public var isOneTime: Bool { repeatDays.isEmpty }
+    public var isOneTime: Bool { rotation == nil && repeatDays.isEmpty }
 
     /// A copy with `oneTimeDate` pinned to the next date this Alarm's time comes round
     /// (today if still ahead of `now`, else tomorrow); cleared for repeating Alarms.
@@ -163,9 +191,10 @@ public struct Alarm: Hashable, Codable, Sendable, Identifiable {
         id: UUID, hour: Int, minute: Int, repeatDays: Set<Weekday>, label: String?,
         calendarID: HolidayCalendarID, isEnabled: Bool,
         overrides: Set<LocalDate> = [], daysOff: Set<LocalDate> = [], oneTimeDate: LocalDate? = nil,
-        weekdayTimes: [Weekday: AlarmTime]? = nil
+        weekdayTimes: [Weekday: AlarmTime]? = nil, rotation: ShiftRotation? = nil
     ) {
         self.weekdayTimes = weekdayTimes
+        self.rotation = rotation
         self.oneTimeDate = oneTimeDate
         self.id = id
         self.hour = hour

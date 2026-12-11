@@ -220,3 +220,24 @@ test("uses distinct weekday times without changing the window or skip rules", ()
   const once = pinOneTime({ ...repeating, repeatDays: [] }, at(2026, 12, 10, 7));
   expect(planRings([once], [], now)[0]?.date).toEqual(at(2026, 12, 11, 6, 30));
 });
+
+test("rotation crosses the new year at the main time and retains holiday rules", () => {
+  const now = at(2026, 12, 29);
+  const firstDay = localDate(at(2026, 12, 30));
+  const holiday = localDate(at(2027, 1, 1));
+  const rotating = {
+    ...alarm(6, 0, []),
+    rotation: { daysOn: 4, daysOff: 2, firstDay },
+    weekdayTimes: { [FRI]: { hour: 9, minute: 0 } },
+  };
+  const calendars = [government([[holiday, "Holiday"]])];
+  const plan = planRings([rotating], calendars, now);
+  expect(plan).toHaveLength(20);
+  expect(plan.slice(0, 5).map((ring) => ring.localDate)).toEqual([
+    firstDay, "2026-12-31", holiday, "2027-01-02", "2027-01-05",
+  ]);
+  expect(plan[2]).toMatchObject({ date: at(2027, 1, 1, 6), decision: { kind: "skipHoliday" } });
+  const overridden = { ...rotating, overrides: [holiday] };
+  expect(planRings([overridden], calendars, now)[2]?.decision.kind).toBe("ringOverride");
+  expect(planRings([{ ...overridden, daysOff: [holiday] }], calendars, now)[2]?.decision.kind).toBe("skipDayOff");
+});

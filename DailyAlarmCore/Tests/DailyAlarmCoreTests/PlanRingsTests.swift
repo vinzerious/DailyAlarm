@@ -244,3 +244,23 @@ struct PlanRingsTests {
     repeating = repeating.pinningOneTime(now: at(2026, 12, 10, 7), calendar: bangkok)
     #expect(planRings(alarms: [repeating], calendars: [], now: now, calendar: bangkok).first?.date == at(2026, 12, 11, 6, 30))
 }
+
+@Test func shiftRotationCrossesYearAndKeepsHolidayRules() {
+    let start = LocalDate(2026, 12, 30)
+    let holiday = LocalDate(2027, 1, 1)
+    var rotating = alarm(6, 0, on: [])
+    rotating.rotation = ShiftRotation(daysOn: 4, daysOff: 2, firstDay: start)
+    rotating.weekdayTimes = [.friday: AlarmTime(hour: 9, minute: 0)]
+    let now = at(2026, 12, 29)
+    let calendars = [government([(holiday, "Holiday")])]
+    let plan = planRings(alarms: [rotating], calendars: calendars, now: now, calendar: bangkok)
+    #expect(plan.count == 20)
+    #expect(plan.prefix(5).map(\.localDate) == [start, LocalDate(2026, 12, 31), holiday, LocalDate(2027, 1, 2), LocalDate(2027, 1, 5)])
+    #expect(plan[2].date == at(2027, 1, 1, 6))
+    #expect(!plan[2].decision.rings)
+
+    rotating.overrides = [holiday]
+    #expect(planRings(alarms: [rotating], calendars: calendars, now: now, calendar: bangkok)[2].decision.rings)
+    rotating.daysOff = [holiday]
+    #expect(planRings(alarms: [rotating], calendars: calendars, now: now, calendar: bangkok)[2].decision == .skipDayOff)
+}

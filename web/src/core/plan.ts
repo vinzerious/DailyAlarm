@@ -43,7 +43,7 @@ export function planRings(
       const day = addDays(today, offset);
       const weekday = WEEKDAYS[day.getDay()];
       if (weekday === undefined || !occurs(alarm, day, weekday)) continue;
-      const time = isOneTime(alarm) ? alarm : alarm.weekdayTimes?.[weekday] ?? alarm;
+      const time = alarm.rotation || isOneTime(alarm) ? alarm : alarm.weekdayTimes?.[weekday] ?? alarm;
       const date = atTime(day, time.hour, time.minute);
       if (date <= now || date >= end) continue;
       const local = localDate(day);
@@ -54,6 +54,12 @@ export function planRings(
 }
 
 function occurs(alarm: Alarm, day: Date, weekday: Weekday): boolean {
+  if (alarm.rotation) {
+    const { firstDay, daysOn, daysOff } = alarm.rotation;
+    const date = localDate(day);
+    const elapsed = (Date.parse(date) - Date.parse(firstDay)) / 86_400_000;
+    return elapsed >= 0 && elapsed % (daysOn + daysOff) < daysOn;
+  }
   if (isOneTime(alarm)) return alarm.oneTimeDate === localDate(day);
   return alarm.repeatDays.includes(weekday);
 }

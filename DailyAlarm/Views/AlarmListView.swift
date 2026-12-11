@@ -118,6 +118,11 @@ private struct PlanInput: Equatable {
 private struct AlarmRow: View {
     @Bindable var record: AlarmRecord
 
+    private var rotationSummary: String? {
+        guard let rotation = record.rotation else { return nil }
+        return String(localized: "\(rotation.daysOn) on · \(rotation.daysOff) off")
+    }
+
     var body: some View {
         let exceptions = record.core.weekdayExceptions.sorted { $0.key < $1.key }
         let names = Calendar.current.shortWeekdaySymbols
@@ -131,7 +136,7 @@ private struct AlarmRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(String(format: "%02d:%02d", record.hour, record.minute))
                     .font(.largeTitle.monospacedDigit())
-                Text([record.label, repeatSummary(record.repeatDays), String(localized: record.calendarID.displayName)]
+                Text([record.label, rotationSummary ?? repeatSummary(record.repeatDays), String(localized: record.calendarID.displayName)]
                     .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)

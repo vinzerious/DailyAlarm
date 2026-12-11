@@ -13,6 +13,10 @@ struct AlarmEditorView: View {
     @State private var repeatDays: Set<Weekday>
     @State private var label: String
     @State private var calendarID: HolidayCalendarID
+    @State private var rotates: Bool
+    @State private var rotationDaysOn: Int
+    @State private var rotationDaysOff: Int
+    @State private var rotationStart: Date
     @State private var usesWeekdayTimes: Bool
     @State private var weekdayTimes: [Weekday: AlarmTime]
 
@@ -22,6 +26,11 @@ struct AlarmEditorView: View {
         let minute = record?.minute ?? 0
         _time = State(initialValue: Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: .now) ?? .now)
         _repeatDays = State(initialValue: record?.repeatDays ?? Weekday.workdays)
+        let rotation = record?.rotation
+        _rotates = State(initialValue: rotation != nil)
+        _rotationDaysOn = State(initialValue: rotation?.daysOn ?? 4)
+        _rotationDaysOff = State(initialValue: rotation?.daysOff ?? 2)
+        _rotationStart = State(initialValue: rotation?.firstDay.startOfDay(in: .current) ?? .now)
         let exceptions = record?.core.weekdayExceptions ?? [:]
         _weekdayTimes = State(initialValue: exceptions)
         _usesWeekdayTimes = State(initialValue: !exceptions.isEmpty)
@@ -38,23 +47,33 @@ struct AlarmEditorView: View {
                     .frame(maxWidth: .infinity)
 
                 Section("Repeat") {
-                    ForEach(Weekday.allCases, id: \.self) { day in
-                        Toggle(Calendar.current.weekdaySymbols[day.rawValue - 1], isOn: Binding(
-                            get: { repeatDays.contains(day) },
-                            set: { on in
-                                if on {
-                                    repeatDays.insert(day)
-                                } else {
-                                    repeatDays.remove(day)
-                                    weekdayTimes.removeValue(forKey: day)
-                                    if repeatDays.isEmpty { usesWeekdayTimes = false }
+                    Picker("Repeat", selection: $rotates) {
+                        Text("Weekdays").tag(false)
+                        Text("Rotation").tag(true)
+                    }
+                    if rotates {
+                        Stepper("Days on: \(rotationDaysOn)", value: $rotationDaysOn, in: 1...14)
+                        Stepper("Days off: \(rotationDaysOff)", value: $rotationDaysOff, in: 1...14)
+                        DatePicker("First day on", selection: $rotationStart, displayedComponents: .date)
+                    } else {
+                        ForEach(Weekday.allCases, id: \.self) { day in
+                            Toggle(Calendar.current.weekdaySymbols[day.rawValue - 1], isOn: Binding(
+                                get: { repeatDays.contains(day) },
+                                set: { on in
+                                    if on {
+                                        repeatDays.insert(day)
+                                    } else {
+                                        repeatDays.remove(day)
+                                        weekdayTimes.removeValue(forKey: day)
+                                        if repeatDays.isEmpty { usesWeekdayTimes = false }
+                                    }
                                 }
-                            }
-                        ))
+                            ))
+                        }
                     }
                 }
 
-                if !repeatDays.isEmpty {
+                if !rotates && !repeatDays.isEmpty {
                     Section {
                         Toggle("Different time on some days", isOn: $usesWeekdayTimes)
                             .onChange(of: usesWeekdayTimes) { _, on in
@@ -127,7 +146,10 @@ struct AlarmEditorView: View {
         target.hour = parts.hour ?? 7
         target.minute = parts.minute ?? 0
         target.repeatDays = repeatDays
-        target.weekdayTimes = usesWeekdayTimes ? weekdayTimes : [:]
+        target.rotation = rotates ? ShiftRotation(
+            daysOn: rotationDaysOn, daysOff: rotationDaysOff, firstDay: LocalDate(rotationStart, in: .current)
+        ) : nil
+        target.weekdayTimes = !rotates && usesWeekdayTimes ? weekdayTimes : [:]
         target.calendarID = calendarID
         target.label = label.trimmingCharacters(in: .whitespaces)
         target.pinOneTime()

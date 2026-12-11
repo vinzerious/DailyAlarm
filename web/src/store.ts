@@ -43,6 +43,17 @@ const isHour = (value: unknown): value is number =>
 const isMinute = (value: unknown): value is number =>
   typeof value === "number" && Number.isInteger(value) && value >= 0 && value < 60;
 
+const isRotationDayCount = (value: unknown): value is number =>
+  typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 14;
+
+function loadRotation(stored: unknown): Alarm["rotation"] {
+  if (!isRecord(stored)) return undefined;
+  const { daysOn, daysOff, firstDay } = stored;
+  if (!isRotationDayCount(daysOn) || !isRotationDayCount(daysOff) ||
+      typeof firstDay !== "string" || !parseLocalDate(firstDay)) return undefined;
+  return { daysOn, daysOff, firstDay };
+}
+
 function loadWeekdayTimes(stored: unknown): Alarm["weekdayTimes"] {
   if (!isRecord(stored)) return undefined;
   const times: NonNullable<Alarm["weekdayTimes"]> = {};
@@ -79,8 +90,10 @@ export function loadAlarms(): Alarm[] {
   if (!Array.isArray(stored)) return [];
   return stored.flatMap((entry: unknown) => {
     if (!isRecord(entry)) return [];
-    const { weekdayTimes, ...alarm } = entry;
-    if (!isAlarm(alarm)) return [];
+    const { rotation: storedRotation, weekdayTimes, ...saved } = entry;
+    if (!isAlarm(saved)) return [];
+    const rotation = loadRotation(storedRotation);
+    const alarm = rotation ? { ...saved, rotation } : saved;
     const exceptions = weekdayExceptions({ ...alarm, weekdayTimes: loadWeekdayTimes(weekdayTimes) });
     return [Object.keys(exceptions).length ? { ...alarm, weekdayTimes: exceptions } : alarm];
   });
