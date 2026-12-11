@@ -127,6 +127,16 @@
         }
       }
     },
+    "Different time on some days" : {
+      "localizations" : {
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตั้งเวลาแตกต่างกันในบางวัน"
+          }
+        }
+      }
+    },
     "Edit" : {
       "localizations" : {
         "th" : {
