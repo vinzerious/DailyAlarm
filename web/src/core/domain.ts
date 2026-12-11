@@ -34,6 +34,12 @@ export interface AlarmTime {
   minute: number;
 }
 
+export const SNOOZE_LIMITS = [-1, 0, 1, 2, 3, 5] as const;
+export type SnoozeLimit = (typeof SNOOZE_LIMITS)[number];
+
+export const snoozeLimit = (value: unknown): SnoozeLimit | undefined =>
+  SNOOZE_LIMITS.find((limit) => limit === value);
+
 export interface Alarm extends AlarmTime {
   id: string;
   /** Empty means a One-time Alarm. */
@@ -47,6 +53,7 @@ export interface Alarm extends AlarmTime {
   daysOff: LocalDate[];
   /** For a One-time Alarm: the date it rings on, pinned when saved. */
   oneTimeDate?: LocalDate;
+  snoozeLimit?: SnoozeLimit;
   weekdayTimes?: Partial<Record<Weekday, AlarmTime>>;
 }
 

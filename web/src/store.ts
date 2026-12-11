@@ -1,6 +1,6 @@
 // Browser persistence: Alarms and cached holiday updates in localStorage; remote holiday updates.
 import bundledHolidays from "../../DailyAlarm/Resources/holidays.json?raw";
-import { type Alarm, type AlarmTime, HOLIDAY_CALENDAR_IDS, type HolidayCalendar, WEEKDAYS, parseLocalDate, weekdayExceptions } from "./core/domain";
+import { type Alarm, type AlarmTime, HOLIDAY_CALENDAR_IDS, type HolidayCalendar, WEEKDAYS, parseLocalDate, snoozeLimit, weekdayExceptions } from "./core/domain";
 import { decodeHolidayData, mergeHolidayData } from "./core/holidayData";
 import type { RingState } from "./core/ringer";
 
@@ -79,8 +79,10 @@ export function loadAlarms(): Alarm[] {
   if (!Array.isArray(stored)) return [];
   return stored.flatMap((entry: unknown) => {
     if (!isRecord(entry)) return [];
-    const { weekdayTimes, ...alarm } = entry;
-    if (!isAlarm(alarm)) return [];
+    const { weekdayTimes, snoozeLimit: storedLimit, ...saved } = entry;
+    if (!isAlarm(saved)) return [];
+    const limit = snoozeLimit(storedLimit);
+    const alarm = limit === undefined ? saved : { ...saved, snoozeLimit: limit };
     const exceptions = weekdayExceptions({ ...alarm, weekdayTimes: loadWeekdayTimes(weekdayTimes) });
     return [Object.keys(exceptions).length ? { ...alarm, weekdayTimes: exceptions } : alarm];
   });
@@ -136,11 +138,17 @@ export async function refreshHolidays(): Promise<HolidayCalendar[] | undefined> 
 
 /** Ringer state: per Alarm, what has already rung and any pending snooze. Invalid entries are dropped. */
 export function loadRingState(): RingState {
-  const v = read(RING_STATE_KEY) as { handledUntil?: unknown; snoozes?: unknown } | undefined;
-  return { handledUntil: dateMap(v?.handledUntil), snoozes: dateMap(v?.snoozes) };
+  const v = read(RING_STATE_KEY) as { handledUntil?: unknown; snoozes?: unknown; snoozeCounts?: unknown } | undefined;
+  const storedCounts = isRecord(v?.snoozeCounts) ? v.snoozeCounts : {};
+  const snoozes = dateMap(v?.snoozes);
+  const snoozeCounts = Object.fromEntries(Object.keys(snoozes).flatMap((id) => {
+    const count = storedCounts[id];
+    return typeof count === "number" && Number.isSafeInteger(count) && count > 0 ? [[id, count]] : [];
+  }));
+  return { handledUntil: dateMap(v?.handledUntil), snoozes, snoozeCounts };
 }
 export const saveRingState = (state: RingState) =>
-  write(RING_STATE_KEY, { handledUntil: isoMap(state.handledUntil), snoozes: isoMap(state.snoozes) });
+  write(RING_STATE_KEY, { handledUntil: isoMap(state.handledUntil), snoozes: isoMap(state.snoozes), snoozeCounts: state.snoozeCounts });
 
 function dateMap(v: unknown): Record<string, Date> {
   if (typeof v !== "object" || v === null) return {};
