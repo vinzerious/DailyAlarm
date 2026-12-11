@@ -215,3 +215,32 @@ struct PlanRingsTests {
         #expect(rings.map(\.date) == [at(2026, 12, 14, 7)])
     }
 }
+
+@Test func weekdayTimesFeedTheSamePlannerAndRespectWindowAndSkips() {
+    let now = at(2026, 12, 7)
+    let friday = LocalDate(2026, 12, 11)
+    let calendars = [government([(friday, "Holiday")])]
+    var repeating = alarm(6, 30)
+    let original = planRings(alarms: [repeating], calendars: calendars, now: now, calendar: bangkok)
+    repeating.weekdayTimes = [.friday: AlarmTime(hour: 7, minute: 30), .monday: repeating.mainTime]
+    #expect(repeating.weekdayExceptions == [.friday: AlarmTime(hour: 7, minute: 30)])
+
+    var plan = planRings(alarms: [repeating], calendars: calendars, now: now, calendar: bangkok)
+    #expect(plan.first == original.first)
+    #expect(plan.first { $0.localDate == friday }?.date == at(2026, 12, 11, 7, 30))
+    #expect(plan.first { $0.localDate == friday }?.decision.rings == false)
+    repeating.overrides = [friday]
+    plan = planRings(alarms: [repeating], calendars: calendars, now: now, calendar: bangkok)
+    #expect(plan.first { $0.localDate == friday }?.decision.rings == true)
+    repeating.daysOff = [friday]
+    plan = planRings(alarms: [repeating], calendars: calendars, now: now, calendar: bangkok)
+    #expect(plan.first { $0.localDate == friday }?.decision == .skipDayOff)
+    #expect(!planRings(alarms: [repeating], calendars: calendars, now: at(2026, 12, 10, 7), calendar: bangkok, windowDays: 1)
+        .contains { $0.localDate == friday })
+
+    repeating.repeatDays.remove(.friday)
+    #expect(repeating.weekdayExceptions.isEmpty)
+    repeating.repeatDays = []
+    repeating = repeating.pinningOneTime(now: at(2026, 12, 10, 7), calendar: bangkok)
+    #expect(planRings(alarms: [repeating], calendars: [], now: now, calendar: bangkok).first?.date == at(2026, 12, 11, 6, 30))
+}

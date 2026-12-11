@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import {
   type Alarm,
+  type AlarmTime,
   HOLIDAY_CALENDAR_IDS,
   type HolidayCalendar,
   type HolidayCalendarID,
@@ -12,6 +13,7 @@ import {
   localDate,
   parseLocalDate,
   rings,
+  weekdayExceptions,
 } from "./core/domain";
 import { bedtimeReminder, SLEEP_LENGTHS } from "./core/bedtime";
 import { mergeHolidayData } from "./core/holidayData";
@@ -190,7 +192,12 @@ export function App() {
   }
 
   const saveDraft = (draft: Alarm) => {
-    const pinned = pinOneTime({ ...draft, label: draft.label?.trim() || undefined }, new Date());
+    const times = weekdayExceptions(draft);
+    const pinned = pinOneTime({
+      ...draft,
+      label: draft.label?.trim() || undefined,
+      weekdayTimes: Object.keys(times).length ? times : undefined,
+    }, new Date());
     commit(pinned.id, (all) => (all.some((a) => a.id === pinned.id) ? all.map((a) => (a.id === pinned.id ? pinned : a)) : [...all, pinned]));
     setScreen({ kind: "list" });
   };
@@ -356,6 +363,11 @@ function AlarmList(props: {
           <ul class="alarms">
             {sorted.map((alarm) => {
               const next = alarm.isEnabled ? nextRing(alarm, props.calendars, props.now) : undefined;
+              const exceptions = weekdayExceptions(alarm);
+              const timeSummary = DISPLAY_DAYS.flatMap((day) => {
+                const time = exceptions[day];
+                return time ? [`${weekdayName(day)} ${formatTime(time.hour, time.minute)}`] : [];
+              }).join(" · ");
               return (
                 <li key={alarm.id} class={alarm.isEnabled ? "alarm" : "alarm off"}>
                   <button class="alarm-main" onClick={() => props.onOpen(alarm)}>
@@ -363,6 +375,7 @@ function AlarmList(props: {
                     <span class="alarm-meta">
                       {alarm.label && <span class="alarm-label">{alarm.label}</span>}
                       <span>{repeatSummary(alarm)}</span>
+                      {timeSummary && <span>{timeSummary}</span>}
                       <span class="muted">{t.calendarNames[alarm.calendarID]}</span>
                       {next && (
                         <span class="next">
@@ -430,6 +443,11 @@ function Switch(props: { checked: boolean; label: string; onChange: (on: boolean
 
 // --- Editor -----------------------------------------------------------------------------
 
+function parseTimeInput(value: string): AlarmTime | undefined {
+  if (!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(value)) return undefined;
+  return { hour: Number(value.slice(0, 2)), minute: Number(value.slice(3)) };
+}
+
 function AlarmEditor(props: {
   initial: Alarm;
   isNew: boolean;
@@ -438,8 +456,19 @@ function AlarmEditor(props: {
   onDelete: () => void;
 }) {
   const [draft, setDraft] = useState(props.initial);
-  const toggleDay = (d: Weekday) =>
-    setDraft((a) => ({ ...a, repeatDays: a.repeatDays.includes(d) ? a.repeatDays.filter((x) => x !== d) : [...a.repeatDays, d] }));
+  const [usesWeekdayTimes, setUsesWeekdayTimes] = useState(() => Object.keys(weekdayExceptions(props.initial)).length > 0);
+
+  function toggleDay(day: Weekday) {
+    const repeatDays = draft.repeatDays.includes(day)
+      ? draft.repeatDays.filter((selected) => selected !== day)
+      : [...draft.repeatDays, day];
+    if (repeatDays.length === 0) setUsesWeekdayTimes(false);
+    setDraft((current) => {
+      const weekdayTimes = { ...current.weekdayTimes };
+      delete weekdayTimes[day];
+      return { ...current, repeatDays, weekdayTimes };
+    });
+  }
 
   return (
     <>
@@ -457,8 +486,8 @@ function AlarmEditor(props: {
             required
             value={formatTime(draft.hour, draft.minute)}
             onInput={(e) => {
-              const [h, m] = e.currentTarget.value.split(":").map(Number);
-              if (Number.isInteger(h) && Number.isInteger(m)) setDraft((a) => ({ ...a, hour: h!, minute: m! }));
+              const time = parseTimeInput(e.currentTarget.value);
+              if (time) setDraft((a) => ({ ...a, ...time }));
             }}
           />
         </label>
@@ -480,6 +509,39 @@ function AlarmEditor(props: {
           </div>
           {draft.repeatDays.length === 0 && <p class="hint">{t.once}</p>}
         </fieldset>
+
+        {draft.repeatDays.length > 0 && (
+          <div class="field">
+            <label class="row-toggle">
+              <span>{t.differentWeekdayTimes}</span>
+              <Switch
+                label={t.differentWeekdayTimes}
+                checked={usesWeekdayTimes}
+                onChange={(on) => {
+                  setUsesWeekdayTimes(on);
+                  if (!on) setDraft((a) => ({ ...a, weekdayTimes: undefined }));
+                }}
+              />
+            </label>
+            {usesWeekdayTimes && DISPLAY_DAYS.filter((day) => draft.repeatDays.includes(day)).map((day) => {
+              const time = draft.weekdayTimes?.[day] ?? draft;
+              return (
+                <label class="row-toggle" key={day}>
+                  <span>{weekdayName(day)}</span>
+                  <input
+                    type="time"
+                    required
+                    value={formatTime(time.hour, time.minute)}
+                    onInput={(e) => {
+                      const time = parseTimeInput(e.currentTarget.value);
+                      if (time) setDraft((a) => ({ ...a, weekdayTimes: { ...a.weekdayTimes, [day]: time } }));
+                    }}
+                  />
+                </label>
+              );
+            })}
+          </div>
+        )}
 
         <label class="field">
           <span>{t.label}</span>
@@ -564,7 +626,7 @@ function Upcoming(props: {
               return (
                 <li key={r.localDate} class={ringsThen ? "occ" : "occ skip"}>
                   <div class="occ-head">
-                    <span class="occ-date">{formatDay(r.date)}</span>
+                    <span class="occ-date">{formatDay(r.date)} · {formatClock(r.date)}</span>
                     <span class={ringsThen ? "pill ring" : "pill silent"}>{ringsThen ? t.rings : t.silent}</span>
                   </div>
                   {holiday && !isOneTime(alarm) && <p class="occ-reason">{holidayName(holiday)}</p>}

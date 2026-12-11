@@ -6,7 +6,7 @@ import SwiftUI
 struct DailyAlarmApp: App {
     nonisolated static let refreshTaskID = "dev.vinztudio.DailyAlarm.refresh"
 
-    @State private var scheduler = RingScheduler()
+    @State private var scheduler = RingScheduler.shared
     @State private var holidays = HolidayStore()
     @State private var bedtime = BedtimeNotifications()
     @Environment(\.scenePhase) private var scenePhase

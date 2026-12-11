@@ -12,6 +12,7 @@ import {
   holidayOn,
   localDate,
   rings,
+  weekdayExceptions,
 } from "./domain";
 import { pinOneTime, planRings } from "./plan";
 import { bedtimeReminder } from "./bedtime";
@@ -210,4 +211,27 @@ test("bedtime follows the next ringing occurrence, includes the label and skips 
   expect(next(sunday, [{ ...work, daysOff: [monday] }])?.ring.date).toEqual(at(2026, 12, 8, 7));
   expect(next(at(2026, 12, 6, 23, 1), [work])).toBeUndefined();
   expect(next(sunday, [{ ...work, isEnabled: false }])).toBeUndefined();
+});
+
+test("uses distinct weekday times without changing the window or skip rules", () => {
+  const now = at(2026, 12, 7);
+  const friday = localDate(at(2026, 12, 11));
+  const calendars = [government([[friday, "Holiday"]])];
+  const original = alarm(6, 30);
+  const repeating = { ...original, weekdayTimes: { [MON]: { hour: 6, minute: 30 }, [FRI]: { hour: 7, minute: 30 } } };
+
+  expect(weekdayExceptions(repeating)).toEqual({ [FRI]: { hour: 7, minute: 30 } });
+  const plan = planRings([repeating], calendars, now);
+  expect(plan[0]).toEqual(planRings([original], calendars, now)[0]);
+  expect(plan.find((ring) => ring.localDate === friday)).toMatchObject({
+    date: at(2026, 12, 11, 7, 30), decision: { kind: "skipHoliday" },
+  });
+  const override = { ...repeating, overrides: [friday] };
+  expect(planRings([override], calendars, now).find((ring) => ring.localDate === friday)?.decision.kind).toBe("ringOverride");
+  expect(planRings([{ ...override, daysOff: [friday] }], calendars, now)
+    .find((ring) => ring.localDate === friday)?.decision.kind).toBe("skipDayOff");
+  expect(planRings([repeating], calendars, at(2026, 12, 10, 7), 1)).toEqual([]);
+  expect(weekdayExceptions({ ...repeating, repeatDays: [MON] })).toEqual({});
+  const once = pinOneTime({ ...repeating, repeatDays: [] }, at(2026, 12, 10, 7));
+  expect(planRings([once], [], now)[0]?.date).toEqual(at(2026, 12, 11, 6, 30));
 });
